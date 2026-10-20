@@ -1,0 +1,67 @@
+import { lazy, Suspense, useEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import { AnimatePresence, LayoutGroup, motion, MotionConfig } from 'framer-motion'
+import { Header } from './components/Header'
+import { Footer } from './components/Footer'
+import { Cursor } from './components/Cursor'
+import { SmoothScroll, useLenis } from './components/SmoothScroll'
+import { ShopPage } from './pages/ShopPage'
+
+const SellPage = lazy(() => import('./pages/SellPage'))
+
+function Page({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.main
+      id="contenido"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.main>
+  )
+}
+
+function ScrollTopOnPageChange({ page }: { page: string }) {
+  const lenis = useLenis()
+  useEffect(() => {
+    if (lenis) lenis.scrollTo(0, { immediate: true })
+    else window.scrollTo(0, 0)
+  }, [page, lenis])
+  return null
+}
+
+export default function App() {
+  const location = useLocation()
+  // The shop and its product overlay are one "page", so the grid stays mounted behind the panel.
+  const page = location.pathname.startsWith('/quiero-vender') ? 'vender' : 'tienda'
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <SmoothScroll>
+        <a href="#contenido" className="sr-only z-50 rounded-full bg-ink px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+          Saltar al contenido
+        </a>
+        <Cursor />
+        <Header />
+        <ScrollTopOnPageChange page={page} />
+        <LayoutGroup>
+          <AnimatePresence mode="wait">
+            <Page key={page}>
+              <Suspense fallback={<div className="min-h-screen" />}>
+                <Routes location={location}>
+                  <Route path="/" element={<ShopPage />} />
+                  <Route path="/pieza/:id" element={<ShopPage />} />
+                  <Route path="/quiero-vender" element={<SellPage />} />
+                  <Route path="*" element={<ShopPage />} />
+                </Routes>
+              </Suspense>
+            </Page>
+          </AnimatePresence>
+        </LayoutGroup>
+        <Footer />
+      </SmoothScroll>
+    </MotionConfig>
+  )
+}
