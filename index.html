@@ -5,10 +5,21 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Piezas hechas a mano por artistas de Córdoba." />
+    <meta name="theme-color" content="#ecddcd" />
+    <script>
+      // Set the theme before first paint so there is no flash.
+      (function () {
+        var t
+        try { t = localStorage.getItem('landi-theme') } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.setAttribute('data-theme', t)
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#422715')
+      })()
+    </script>
     <title>Landi — Piezas hechas a mano</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Urbanist:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300..700&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div id="root"></div>

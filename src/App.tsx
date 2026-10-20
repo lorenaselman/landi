@@ -8,6 +8,7 @@ import { SmoothScroll, useLenis } from './components/SmoothScroll'
 import { ShopPage } from './pages/ShopPage'
 
 const SellPage = lazy(() => import('./pages/SellPage'))
+const ExplorePage = lazy(() => import('./pages/ExplorePage'))
 
 function Page({ children }: { children: React.ReactNode }) {
   return (
@@ -35,7 +36,11 @@ function ScrollTopOnPageChange({ page }: { page: string }) {
 export default function App() {
   const location = useLocation()
   // The shop and its product overlay are one "page", so the grid stays mounted behind the panel.
-  const page = location.pathname.startsWith('/quiero-vender') ? 'vender' : 'tienda'
+  const page = location.pathname.startsWith('/quiero-vender')
+    ? 'vender'
+    : location.pathname.startsWith('/explorar')
+      ? 'explorar'
+      : 'tienda'
 
   return (
     <MotionConfig reducedMotion="user">
@@ -53,6 +58,8 @@ export default function App() {
                 <Routes location={location}>
                   <Route path="/" element={<ShopPage />} />
                   <Route path="/pieza/:id" element={<ShopPage />} />
+                  <Route path="/explorar" element={<ExplorePage />} />
+                  <Route path="/explorar/pieza/:id" element={<ExplorePage />} />
                   <Route path="/quiero-vender" element={<SellPage />} />
                   <Route path="*" element={<ShopPage />} />
                 </Routes>

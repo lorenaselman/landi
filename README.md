@@ -15,11 +15,16 @@ pnpm lint
 
 Vite + React 19 + TypeScript · Tailwind CSS 3 (tokens en `src/index.css`) · Framer Motion · Lenis (scroll con inercia) · React Router.
 
+- Tipografía única: `--font-brand` (Urbanist, la más cercana al logo).
+- Temas claro/oscuro sobre papel (`public/textures/`), con cambio animado, guardado en `localStorage` y sin parpadeo al cargar (script en `index.html`).
+- Búsqueda en vivo: `/` o ⌘K para enfocar, ↑ ↓ Enter Esc.
+
 ## Estructura
 
 | Ruta | Qué es |
 |---|---|
 | `/` | Hero + grilla masonry con filtros por categoría y artista, vista **Grilla** o **Lienzo** (canvas infinito arrastrable) |
+| `/explorar` | Dashboard de compra: buscador fijo arriba, panel **Artistas** (A–Z, búsqueda, filtro con reordenamiento animado) |
 | `/pieza/:id` | Detalle de pieza sobre la grilla (Esc cierra, ← → navegan, swipe cambia fotos, arrastrar hacia abajo cierra en móvil) |
 | `/quiero-vender` | Página para artistas, con calculadora de comisión y postulación en 3 pasos |
 

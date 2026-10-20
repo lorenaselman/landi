@@ -11,7 +11,7 @@ const gapFor = (w: number) => (w < 640 ? 12 : w < 1024 ? 18 : 24)
  * Absolutely-positioned masonry. Each card is placed in the shortest column,
  * so filtering animates every card to its new slot (framer `layout`).
  */
-export function Masonry({ items, search }: { items: Product[]; search: string }) {
+export function Masonry({ items, search, basePath = '' }: { items: Product[]; search: string; basePath?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
   const fine = useFinePointer()
@@ -68,15 +68,17 @@ export function Masonry({ items, search }: { items: Product[]; search: string })
                 layout={!reduced}
                 className="absolute"
                 style={{ left: s.x, top: s.y, width: s.w }}
-                initial={{ opacity: 0, y: 28, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
+                // Reveal on scroll: fade + rise, staggered across columns.
+                initial={{ opacity: 0, y: 48 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '0px 0px -8% 0px' }}
                 exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.2 } }}
                 transition={{
                   layout: { type: 'spring', stiffness: 260, damping: 32 },
-                  default: { duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: Math.min(i, 14) * 0.045 },
+                  default: { duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: s.col * 0.07 },
                 }}
               >
-                <ProductCard product={p} crop={cropFor(p.id)} search={search} onKeyDown={onKeyDown(i)} />
+                <ProductCard product={p} crop={cropFor(p.id)} search={search} basePath={basePath} onKeyDown={onKeyDown(i)} />
               </motion.div>
             )
           })}

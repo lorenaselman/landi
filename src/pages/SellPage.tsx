@@ -91,7 +91,7 @@ function ApplyStepper() {
   }
 
   return (
-    <div className="rounded-[28px] border border-line bg-surface p-6 shadow-[0_30px_80px_-40px_rgb(0_0_0/0.25)] sm:p-10" id="postulacion">
+    <div className="glass-strong rounded-[28px] border border-line p-6 shadow-[0_30px_80px_-40px_rgb(0_0_0/0.25)] sm:p-10" id="postulacion">
       <div className="flex items-center justify-between gap-4">
         <p className="eyebrow">Mi próximo paso</p>
         <p className="text-sm text-muted" aria-live="polite">
@@ -236,7 +236,7 @@ function HowItWorks() {
         {steps.map((s, i) => (
           <Reveal key={s.title} delay={i * 0.05}>
             <li className="relative">
-              <span className="absolute -left-14 top-0 grid h-10 w-10 place-items-center rounded-full border border-line bg-bg font-display text-sm">
+              <span className="absolute -left-14 top-0 grid h-10 w-10 place-items-center glass-strong rounded-full border border-line font-display text-sm">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <h3 className="font-display text-2xl">{s.title}</h3>
@@ -304,7 +304,7 @@ export default function SellPage() {
             transition={{ duration: 1.2, ease }}
           />
           <motion.div
-            className="absolute -bottom-6 left-4 max-w-[260px] rounded-2xl border border-line bg-surface p-4 shadow-xl sm:left-[-24px]"
+            className="absolute -bottom-6 left-4 max-w-[260px] glass-strong rounded-2xl border border-line p-4 shadow-xl sm:left-[-24px]"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease, delay: 0.6 }}
@@ -320,9 +320,9 @@ export default function SellPage() {
         <Reveal className="max-w-3xl">
           <h2 className="font-display text-4xl font-light leading-tight md:text-6xl">Vender por Instagram te come el día</h2>
         </Reveal>
-        <div className="mt-12 grid gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-3">
+        <div className="glass mt-12 grid divide-y divide-line overflow-hidden rounded-card border border-line md:grid-cols-3 md:divide-x md:divide-y-0">
           {['Publicar todos los días para que el algoritmo te muestre.', "Contestar '¿precio?' por DM una y otra vez.", 'Llegar siempre a la misma gente.'].map((t, i) => (
-            <Reveal key={t} delay={i * 0.08} className="bg-bg p-8">
+            <Reveal key={t} delay={i * 0.08} className="p-8">
               <span className="font-display text-sm text-muted">0{i + 1}</span>
               <p className="mt-6 text-lg leading-snug">{t}</p>
             </Reveal>
@@ -444,7 +444,7 @@ export default function SellPage() {
           <p className="mt-6 text-lg leading-relaxed text-muted">
             Cuando te sumás a Landi, te agregamos al grupo de WhatsApp de artistas. Ahí compartimos novedades, fechas clave para vender y lo que le funciona a cada uno. Y se dan una mano entre ustedes.
           </p>
-          <div className="mt-10 rounded-[28px] border border-line bg-surface p-5" aria-label="Ejemplo del grupo de WhatsApp">
+          <div className="mt-10 glass-strong rounded-[28px] border border-line p-5" aria-label="Ejemplo del grupo de WhatsApp">
             <div className="flex items-center gap-3 border-b border-line pb-4">
               <span className="grid h-10 w-10 place-items-center rounded-full bg-accent font-display text-sm text-on-accent">LC</span>
               <div>
@@ -456,7 +456,7 @@ export default function SellPage() {
               {['¡Bienvenido al grupo! Presentate y contanos qué hacés.', 'Se viene el Día de la Madre. Esta semana marquen sus piezas con esa ocasión.'].map((m, i) => (
                 <motion.div
                   key={m}
-                  className="max-w-[85%] rounded-2xl rounded-tl-sm bg-bg px-4 py-3"
+                  className="max-w-[85%] rounded-2xl rounded-tl-sm bg-ink/[0.06] px-4 py-3"
                   initial={{ opacity: 0, y: 12, scale: 0.96 }}
                   whileInView={{ opacity: 1, y: 0, scale: 1 }}
                   viewport={{ once: true }}

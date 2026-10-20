@@ -46,7 +46,7 @@ export function CanvasView({ items, search }: { items: Product[]; search: string
 
   return (
     <div
-      className="relative h-[calc(100svh-9rem)] min-h-[480px] touch-none overflow-hidden rounded-card border border-line bg-surface/40 outline-none"
+      className="relative h-[calc(100svh-9rem)] min-h-[480px] touch-none overflow-hidden rounded-card border border-line bg-surface/25 outline-none"
       tabIndex={0}
       aria-label="Lienzo de piezas. Arrastrá para explorar o usá las flechas."
       data-cursor="arrastrá"
@@ -103,7 +103,7 @@ export function CanvasView({ items, search }: { items: Product[]; search: string
         )}
       </motion.div>
       </motion.div>
-      <p className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-bg/85 px-4 py-2 text-xs text-muted backdrop-blur">
+      <p className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 glass rounded-full px-4 py-2 text-xs text-muted">
         Arrastrá para explorar
       </p>
     </div>

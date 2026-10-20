@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
 import { isTodo, whatsappLink, type Product } from '../lib/products'
 import { ButtonLink } from './Button'
+import { Avatar } from './Avatar'
+import { ProductImage } from './ProductImage'
 import { useLenis } from './SmoothScroll'
 import { useReducedMotion } from '../hooks/useMedia'
 
@@ -133,7 +135,8 @@ export function ProductPanel({
             transition={{ type: 'spring', stiffness: 260, damping: 32 }}
           >
             <AnimatePresence initial={false} custom={direction} mode="popLayout">
-              <motion.img
+              <ProductImage
+                name={product.name}
                 key={images[index]}
                 layout
                 src={images[index]}
@@ -173,13 +176,13 @@ export function ProductPanel({
         {/* Info column */}
         <motion.aside
           data-scroll
-          className="pointer-events-auto relative flex-1 rounded-t-[28px] border-t border-line bg-surface lg:w-[min(520px,42vw)] lg:flex-none lg:overflow-y-auto lg:overscroll-contain lg:rounded-none lg:border-l lg:border-t-0"
+          className="pointer-events-auto relative flex-1 rounded-t-[28px] border-t border-line glass-strong lg:w-[min(520px,42vw)] lg:flex-none lg:overflow-y-auto lg:overscroll-contain lg:rounded-none lg:border-l lg:border-t-0"
           initial={{ opacity: 0, x: reduced ? 0 : 40 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: reduced ? 0 : 40 }}
           transition={{ duration: 0.5, ease }}
         >
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-surface/90 px-6 py-4 backdrop-blur lg:px-10 lg:pt-8">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-surface/50 px-6 py-4 backdrop-blur-md lg:px-10 lg:pt-8">
             <div className="flex gap-1">
               <button type="button" onClick={onPrev} aria-label="Pieza anterior" className="grid h-10 w-10 place-items-center rounded-full border border-line transition-colors hover:bg-ink hover:text-bg">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
@@ -240,9 +243,7 @@ export function ProductPanel({
 
               <section key="artist" className="mt-12 border-t border-line pt-10">
                 <div className="flex items-center gap-4">
-                  {product.artist.image && (
-                    <img src={product.artist.image} alt={product.artist.name} loading="lazy" className="h-14 w-14 rounded-full object-cover" />
-                  )}
+                  <Avatar src={product.artist.image} name={product.artist.name} className="h-14 w-14 text-lg" />
                   <div>
                     <p className="eyebrow">Sobre el artista</p>
                     <h3 className="font-display text-2xl">{product.artist.name}</h3>

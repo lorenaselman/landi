@@ -3,58 +3,92 @@
 @tailwind utilities;
 
 /*
- * Design tokens. Neutrals are warmed toward the logo's charcoal (#353530);
- * the single accent is a moss green from the same olive undertone.
- * Contrast (light): ink/bg 11.6:1 · muted/bg 5.3:1 · accent/bg 6.9:1 · on-accent/accent 7.4:1
- * Contrast (dark):  ink/bg 15.1:1 · muted/bg 7.4:1 · accent/bg 11.2:1
+ * Design tokens.
+ * One typeface everywhere (--font-brand, the closest match to the logo).
+ * The page sits on paper: cream in bright mode, brown in dark mode. Each texture
+ * gets a light tint so text stays legible while the grain remains visible.
+ *
+ * Contrast (WCAG), measured against the darkest and lightest tinted paper:
+ *   bright  ink 9.5:1 · muted 5.1:1 · accent 5.1:1 · on-accent/accent 7.0:1
+ *   dark    ink 9.1:1 · muted 6.9:1 · accent 6.6:1 · on-accent/accent 10.7:1
  */
 :root {
-  --bg: 247 245 240;
-  --surface: 255 255 255;
-  --ink: 53 53 48;
-  --muted: 104 103 94;
-  --line: 226 223 214;
-  --accent: 75 94 42;
-  --on-accent: 255 255 255;
-  --paper: 247 245 240; /* always light: sits behind the logo so it never needs recoloring */
+  --font-brand: 'Urbanist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --ink: 59 39 26;          /* warm dark brown */
+  --muted: 106 78 58;
+  --line: 59 39 26;         /* hairlines: Tailwind scales this to 16% alpha */
+  --accent: 140 59 23;      /* burnt sienna */
+  --on-accent: 251 245 236;
+  --surface: 250 245 237;   /* used translucent so the paper shows through */
+  --bg: 236 221 205;        /* solid fallback, average of the tinted paper */
+
+  --logo-chip: transparent;
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: 22 22 19;
-    --surface: 32 32 28;
-    --ink: 238 236 229;
-    --muted: 167 165 151;
-    --line: 52 52 46;
-    --accent: 195 214 155;
-    --on-accent: 27 34 16;
-    color-scheme: dark;
-  }
+:root[data-theme='dark'] {
+  --ink: 246 236 221;       /* cream */
+  --muted: 226 205 178;
+  --line: 246 236 221;
+  --accent: 242 196 141;
+  --on-accent: 42 23 12;
+  --surface: 30 18 11;
+  --bg: 66 39 21;
+
+  --logo-chip: rgb(246 236 221);
+  color-scheme: dark;
 }
 
-:root[data-theme='dark'] {
-  --bg: 22 22 19;
-  --surface: 32 32 28;
-  --ink: 238 236 229;
-  --muted: 167 165 151;
-  --line: 52 52 46;
-  --accent: 195 214 155;
-  --on-accent: 27 34 16;
-  color-scheme: dark;
+/* Both papers are always mounted; the theme fades one over the other. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 400ms ease;
+}
+body::before {
+  background-image: linear-gradient(rgb(246 238 226 / 0.3), rgb(246 238 226 / 0.3)), url('/textures/texture-light.jpg');
+}
+body::after {
+  background-image: linear-gradient(rgb(28 16 9 / 0.45), rgb(28 16 9 / 0.45)), url('/textures/texture-dark.jpg');
+  opacity: 0;
+}
+:root[data-theme='dark'] body::after {
+  opacity: 1;
+}
+
+/* Color crossfade while the theme switches (class is added for ~450ms). */
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition-property: color, background-color, border-color, fill, stroke, opacity !important;
+  transition-duration: 400ms !important;
+  transition-timing-function: ease !important;
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    background: rgb(var(--bg));
   }
   body {
-    @apply bg-bg font-sans text-ink antialiased;
-    font-feature-settings: 'ss01', 'cv11';
+    @apply font-sans text-ink antialiased;
+    font-weight: 450;
+    letter-spacing: 0.005em;
+    background: transparent;
   }
   h1, h2, h3 {
-    @apply font-display;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+  }
+  button, input, select, textarea {
+    font-family: inherit;
   }
   :focus-visible {
     outline: 2px solid rgb(var(--accent));
@@ -64,6 +98,12 @@
   ::selection {
     background: rgb(var(--accent) / 0.25);
   }
+  mark {
+    background: rgb(var(--accent) / 0.18);
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 1px;
+  }
 }
 
 @layer components {
@@ -71,7 +111,18 @@
     @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10;
   }
   .eyebrow {
-    @apply text-[11px] font-medium uppercase tracking-[0.18em] text-muted;
+    @apply text-[11px] font-semibold uppercase tracking-[0.2em] text-muted;
+  }
+  /* Translucent surface: the paper grain stays visible through it. */
+  .glass {
+    background: rgb(var(--surface) / 0.62);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    backdrop-filter: blur(14px) saturate(1.1);
+  }
+  .glass-strong {
+    background: rgb(var(--surface) / 0.8);
+    -webkit-backdrop-filter: blur(20px) saturate(1.1);
+    backdrop-filter: blur(20px) saturate(1.1);
   }
 }
 
@@ -82,6 +133,10 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Hide the native cursor only where the custom one is active */
 html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor input[type='search'], html.has-cursor input[type='text'] { cursor: text !important; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -90,6 +145,3 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
     scroll-behavior: auto !important;
   }
 }
-
-.no-scrollbar { scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }

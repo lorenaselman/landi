@@ -1,7 +1,8 @@
 import { useRef, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
 import type { Product } from '../lib/products'
+import { ProductImage } from './ProductImage'
 import { useFinePointer, useReducedMotion } from '../hooks/useMedia'
 
 /** Height reserved under each image for the caption on touch devices. */
@@ -11,11 +12,14 @@ export function ProductCard({
   product,
   crop,
   search,
+  basePath = '',
   onKeyDown,
 }: {
   product: Product
   crop: number
   search: string
+  /** Route prefix for the detail view, e.g. '' (home) or '/explorar' */
+  basePath?: string
   onKeyDown?: (e: KeyboardEvent<HTMLAnchorElement>) => void
 }) {
   const fine = useFinePointer()
@@ -31,6 +35,10 @@ export function ProductCard({
   const glareX = useTransform(px, (v) => `${v * 100}%`)
   const glareY = useTransform(py, (v) => `${v * 100}%`)
   const glare = useTransform([glareX, glareY], ([x, y]) => `radial-gradient(circle at ${x} ${y}, rgb(255 255 255 / 0.18), transparent 55%)`)
+
+  // Subtle parallax: the photo drifts inside its frame while the card crosses the viewport.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const drift = useTransform(scrollYProgress, [0, 1], reduced ? ['0%', '0%'] : ['-5%', '5%'])
 
   const onMove = (e: React.PointerEvent) => {
     if (!interactive || !ref.current) return
@@ -49,7 +57,7 @@ export function ProductCard({
   return (
     <Link
       ref={ref}
-      to={{ pathname: `/pieza/${product.id}`, search }}
+      to={{ pathname: `${basePath}/pieza/${product.id}`, search }}
       state={{ fromGrid: true }}
       data-cursor="ver"
       data-card={product.id}
@@ -65,18 +73,24 @@ export function ProductCard({
       >
         <motion.div
           layoutId={`media-${product.id}`}
-          className="relative overflow-hidden rounded-card bg-line/60"
+          className="relative overflow-hidden rounded-card bg-ink/10"
           style={{ aspectRatio: crop, borderRadius: 18 }}
         >
-          <motion.img
-            layout
-            src={cover}
-            alt={product.name}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"
-          />
+          {/* parallax layer (taller than the frame) → hover zoom layer → photo */}
+          <motion.div className="absolute inset-x-0 -inset-y-[6%]" style={{ y: drift }}>
+            <div className="h-full w-full transition-transform duration-[900ms] ease-out group-hover:scale-[1.07]">
+              <ProductImage
+                name={product.name}
+                layout
+                src={cover}
+                alt={product.name}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </motion.div>
           {interactive && (
             <motion.div
               aria-hidden
@@ -94,7 +108,7 @@ export function ProductCard({
             <p className="mt-1 text-sm text-white/85">{product.price}</p>
           </div>
           {soldToOrder && (
-            <span className="absolute left-3 top-3 rounded-full bg-bg/90 px-2.5 py-1 text-[11px] font-medium text-ink backdrop-blur">
+            <span className="absolute left-3 top-3 glass rounded-full px-2.5 py-1 text-[11px] font-semibold text-ink">
               Por encargo
             </span>
           )}

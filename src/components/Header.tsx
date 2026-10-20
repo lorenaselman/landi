@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import { Logo } from './Logo'
 import { ThemeToggle } from './ThemeToggle'
@@ -12,26 +12,31 @@ export function Header() {
   const { scrollY } = useScroll()
   const [hidden, setHidden] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  // The dashboard keeps its search bar pinned under the header, so the header stays put there.
+  const pinned = useLocation().pathname.startsWith('/explorar')
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0
-    setHidden(y > prev && y > 240)
+    setHidden(!pinned && y > prev && y > 240)
     setScrolled(y > 8)
   })
 
   return (
     <motion.header
       className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color] duration-300 ${
-        scrolled ? 'border-b border-line/70 bg-bg/80 backdrop-blur-md' : 'border-b border-transparent'
+        scrolled || pinned ? 'glass border-b border-line' : 'border-b border-transparent'
       }`}
-      animate={{ y: hidden ? '-100%' : '0%' }}
+      animate={{ y: hidden && !pinned ? '-100%' : '0%' }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="container-x flex h-16 items-center justify-between gap-2 md:h-20">
         <Logo />
         <nav aria-label="Principal" className="flex items-center gap-0.5 md:gap-1">
-          <NavLink to="/" end className={navClass}>
+          <NavLink to="/" end className={(s) => `${navClass(s)} hidden sm:inline-flex`}>
             Tienda
+          </NavLink>
+          <NavLink to="/explorar" className={navClass}>
+            Explorar
           </NavLink>
           <a href={`${LIVE_SITE}/creadores`} className={`${navClass({ isActive: false })} hidden sm:inline-flex`}>
             Artistas
