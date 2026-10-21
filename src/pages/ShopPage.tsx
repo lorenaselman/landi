@@ -8,6 +8,7 @@ import { ProductOverlay } from '../components/ProductOverlay'
 import { SearchBox } from '../components/SearchBox'
 import { Chip } from '../components/Chip'
 import { useReducedMotion } from '../hooks/useMedia'
+import { BRAND, CONCEPT } from '../lib/concept'
 
 const ease = [0.22, 1, 0.36, 1] as const
 const HERO_IDS = ['collar-perlas-barrocas', 'espejo-noche-estrellada', 'escultura-en-ceramica-descanso', 'taza-personalizada-calada-pedi-tu-frase']
@@ -62,16 +63,28 @@ function Hero() {
           ))}
         </div>
 
+        {CONCEPT ? (
+        <motion.p
+            className="glass relative inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-muted"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease }}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
+            Nuevas piezas cada semana
+          </motion.p>
+        ) : (
         <motion.a
-          href={`${LIVE_SITE}/dia-de-la-madre`}
-          className="glass relative inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:border-ink/40 hover:text-ink"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease }}
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
-          Día de la Madre · 18 de octubre — Encontrá su regalo
-        </motion.a>
+            href={`${LIVE_SITE}/dia-de-la-madre`}
+            className="glass relative inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:border-ink/40 hover:text-ink"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease }}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
+            Día de la Madre · 18 de octubre — Encontrá su regalo
+          </motion.a>
+        )}
 
         <h1 className="relative mt-7 text-[clamp(3.1rem,9.5vw,8.5rem)] font-light leading-[0.92]">
           {['Piezas hechas', 'a mano'].map((line, i) => (
@@ -200,7 +213,7 @@ export function ShopPage() {
         )}
       </section>
 
-      <ProductOverlay basePath="" items={items} title="Landi — Piezas hechas a mano" />
+      <ProductOverlay basePath="" items={items} title={`${BRAND} — Piezas hechas a mano`} />
     </>
   )
 }

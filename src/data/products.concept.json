@@ -1,0 +1,1044 @@
+[
+ {
+  "id": "floreros-o-difusores",
+  "name": "Floreros o difusores",
+  "price": "$ 18.000",
+  "images": [],
+  "category": "Hogar",
+  "tags": [
+   "Hogar",
+   "Cerámica"
+  ],
+  "status": "Disponible",
+  "description": "",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Carolina Fa",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.777
+ },
+ {
+  "id": "cazuelas",
+  "name": "Cazuelas",
+  "price": "$ 32.000",
+  "images": [],
+  "category": "Cerámica",
+  "tags": [
+   "Cerámica"
+  ],
+  "status": "Disponible",
+  "description": "",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Carolina Fa",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "dije-escarapela-iii-flor-no-me-olvides",
+  "name": "Dije Escarapela III Flor No me Olvides",
+  "price": "$ 20.000",
+  "images": [],
+  "category": "Joyería",
+  "tags": [
+   "Joyería",
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "El no me olvides simboliza la memoria, el amor que permanece y los vínculos que trascienden el tiempo.\n\nEs una flor que nos invita a atesorar lo vivido, honrar lo que nos marcó y mantener cerca aquello que sigue habitando en nosotros.\n\n\n\nCada pieza está creada con flores naturales, cuidadosamente prensadas en prensa botánica durante 20 días para preservar su forma y esencia.\n\nTrabajo 100% artesanal, donde cada detalle guarda una historia única de la naturaleza.Ver más",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Maru",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "combo-dia-de-la-madre",
+  "name": "Combo día de la madre",
+  "price": "$ 22.000",
+  "images": [],
+  "category": "Velas",
+  "tags": [
+   "Velas"
+  ],
+  "status": "Disponible",
+  "description": "Vela de cera de soja aromatizada con base de cemento.\nVela en forma de corazón de cera de soja aromatizada.\nPackaging acorde al evento + tarjeta para una dedicatoria. \nPapel bicolor que envuelve las velas en tono verde de una cara y dorado.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Mabel",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.66
+ },
+ {
+  "id": "gargantilla-trama",
+  "name": "Gargantilla Trama",
+  "price": "$ 25.000",
+  "images": [],
+  "category": "Moda y Accesorios",
+  "tags": [
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "Gargantilla de terciopelo bordada a mano con aplique de piedras",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Oriola",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.667
+ },
+ {
+  "id": "imilac-xl",
+  "name": "IMILAC XL",
+  "price": "Desde $ 630.000",
+  "images": [],
+  "category": "Hogar",
+  "tags": [
+   "Hogar",
+   "Otro"
+  ],
+  "status": "Por encargo",
+  "description": "Lámpara de pie artesanal con base realizada en madera maciza de Petiribí (ø15cm x 100cm) y Pantalla ciíndrica (ø35cm x 50cm) confeccionada en tela a elección. Altura total 1.60m. Una pieza cálida y atemporal, pensada para aportar diseño y personalidad a rincones especiales del hogar. ✨\nFunciona con enchufe e interruptor, emite luz cálida y aporta una presencia decorativa única.\nInspirada en el meteorito hallado en el desierto de Atacama, Imilac XL toma su nombre de una de las formaciones celestes más singulares conocidas. Sus formas suaves y volúmenes equilibrados evocan la belleza de la materia moldeada por el tiempo, dando lugar a una pieza cálida, escultórica y atemporal, realizada íntegramente en madera maciza de Petiribí.\nIMPORTANTE: \nCada lámpara es realizada artesanalmente a pedido y se hacen una por una. Cada pieza es única. Actualmente tenemos 10 dias de producción. Una vez realizada la compra nos contactaremos con vos para realizar el seguimiento productivo y detalles de envío.\nTrabajamos con madera natural y procesos artesanales, por lo que pueden existir leves variaciones en vetas, tonos, nudos o terminaciones respecto a las imágenes de referencia. Estas diferencias forman parte de la autenticidad y belleza de cada lámpara.Ver más",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Guillermina",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.8
+ },
+ {
+  "id": "maceta-cabezon",
+  "name": "Maceta cabezón",
+  "price": "$ 22.000",
+  "images": [],
+  "category": "Cerámica",
+  "tags": [
+   "Cerámica"
+  ],
+  "status": "Disponible",
+  "description": "",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Carolina Fa",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "dije-diente-de-leon",
+  "name": "Dije Diente de León",
+  "price": "$ 20.000",
+  "images": [
+   "img/dije-diente-de-leon-a370c7.webp"
+  ],
+  "category": "Joyería",
+  "tags": [
+   "Joyería"
+  ],
+  "status": "Disponible",
+  "description": "Joyería hecha a mano y personalizable por Maru. $20.000 ARS.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Maru",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "souvenirs",
+  "name": "Souvenirs",
+  "price": "$ 11.200",
+  "images": [],
+  "category": "Velas",
+  "tags": [
+   "Velas",
+   "Hogar"
+  ],
+  "status": "Disponible",
+  "description": "Velas hecha a mano y personalizable por Mabel. $11.200 ARS.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Mabel",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.562
+ },
+ {
+  "id": "pin-virgen-de-guadalupe",
+  "name": "Pin virgen de Guadalupe",
+  "price": "$ 15.000",
+  "images": [],
+  "category": "Moda y Accesorios",
+  "tags": [
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "Prendedor bordado a mano , pieza con intención y mensaje de protección",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Oriola",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "bowl-de-ceramica-ensaladera-fuente",
+  "name": "Bowl de Cerámica | Ensaladera, Fuente.",
+  "price": "$ 27.500",
+  "images": [],
+  "category": "Hogar",
+  "tags": [
+   "Hogar",
+   "Cerámica"
+  ],
+  "status": "Disponible",
+  "description": "Hogar hecha a mano y personalizable por Giovanna. $27.500 ARS.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Giovanna",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "ensaladera-fuente-de-ceramica",
+  "name": "Ensaladera Fuente de Cerámica",
+  "price": "$ 27.500",
+  "images": [],
+  "category": "Cerámica",
+  "tags": [
+   "Cerámica",
+   "Hogar"
+  ],
+  "status": "Disponible",
+  "description": "",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Giovanna",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "dije-flor-margarita",
+  "name": "Dije Flor Margarita",
+  "price": "$ 20.000",
+  "images": [
+   "img/Dije_Flor_Margarita-9d2d74.webp"
+  ],
+  "category": "Joyería",
+  "tags": [
+   "Joyería",
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "Dije triangular de acero quirúrgico con una margarita natural preservada en resina sobre fondo negro. Viene con cordón. Moderno, delicado y único.Una margarita eterna en forma de triángulo",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Maru",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "vela-tierra-madre",
+  "name": "Vela Tierra Madre",
+  "price": "$ 41.900",
+  "images": [],
+  "category": "Velas",
+  "tags": [
+   "Velas",
+   "Hogar"
+  ],
+  "status": "Disponible",
+  "description": "Velas hecha a mano y personalizable por Mabel. $41.900 ARS.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Mabel",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.563
+ },
+ {
+  "id": "brazalete-virgen-de-los-milagros",
+  "name": "Brazalete virgen de Los Milagros",
+  "price": "$ 15.000",
+  "images": [],
+  "category": "Moda y Accesorios",
+  "tags": [
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "Brazalete de terciopelo con medalla bordado a mano, piezas exclusivas con significado",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Oriola",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "fuente-ensaladera-de-ceramica-hecha-a-mano-3",
+  "name": "Fuente Ensaladera de Cerámica | Hecha a Mano",
+  "price": "$ 27.500",
+  "images": [],
+  "category": "Hogar",
+  "tags": [
+   "Hogar",
+   "Cerámica"
+  ],
+  "status": "Disponible",
+  "description": "Hogar hecha a mano y personalizable por Giovanna. $27.500 ARS.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Giovanna",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "aros-flor-verbena",
+  "name": "Aros Flor Verbena",
+  "price": "$ 20.000",
+  "images": [
+   "img/Aros_Flor_Verbena-f84c8e.webp"
+  ],
+  "category": "Joyería",
+  "tags": [
+   "Joyería",
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "Aros de acero quirúrgico con flor natural de verbena preservada en resina. Livianos, hipoalergénicos y con ese toque botánico que levanta cualquier look.El violeta de la verbena, siempre fresco",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Maru",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "vela-ancestral",
+  "name": "Vela Ancestral",
+  "price": "$ 38.500",
+  "images": [],
+  "category": "Velas",
+  "tags": [
+   "Velas"
+  ],
+  "status": "Disponible",
+  "description": "Velas hecha a mano y personalizable por Mabel. $38.500 ARS.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Mabel",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.783
+ },
+ {
+  "id": "brazalete-virgen-de-guadalupe",
+  "name": "Brazalete Virgen de Guadalupe",
+  "price": "$ 15.000",
+  "images": [],
+  "category": "Moda y Accesorios",
+  "tags": [
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "Brazalete de terciopelo con medalla bordado a mano, lazos de fe en tu muñeca.\nPiezas de edición limitada y exclusivas",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Oriola",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "ensaladera-de-ceramica-1",
+  "name": "Ensaladera de Cerámica",
+  "price": "$ 27.500",
+  "images": [],
+  "category": "Hogar",
+  "tags": [
+   "Hogar",
+   "Cerámica"
+  ],
+  "status": "Disponible",
+  "description": "",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Giovanna",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "aros-flor-corona-de-novia",
+  "name": "Aros Flor Corona de Novia",
+  "price": "$ 20.000",
+  "images": [
+   "img/Aros_Flor_Corona_de_Novia-193a68.webp"
+  ],
+  "category": "Joyería",
+  "tags": [
+   "Joyería",
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "Aros de acero quirúrgico con una flor natural de corona de novia preservada en resina. Cada flor es única, así que no hay dos pares iguales: te llevás una pieza irrepetible, hecha a mano en Córdoba.Una flor real que dura para siempre",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Maru",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "cinto-choco-con-agata-miel",
+  "name": "Cinto choco con ágata miel",
+  "price": "$ 98.000",
+  "images": [
+   "img/choco-agata-miel-7f27b0.webp",
+   "img/choco-agata-miel-2-e38007.webp"
+  ],
+  "category": "Moda y Accesorios",
+  "tags": [
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "El accesorio que define el look sin esfuerzo. Lonja en cuero chocolate con hebilla en bronce y piedra de ágata natural en tonos blancos y miel — dos materiales naturales que no se repiten nunca.\n\nLa ágata es única: su forma, su color y sus vetas las define la naturaleza. No hay dos iguales.\n\nHecho a mano en Córdoba. Acordate que es único, no vas a encontrar otro igual! ✨Ver más",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Mechi",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "nwa",
+  "name": "NWA",
+  "price": "Desde $ 156.990",
+  "images": [],
+  "category": "Hogar",
+  "tags": [
+   "Hogar"
+  ],
+  "status": "Por encargo",
+  "description": "Hogar hecha a mano y personalizable por Guillermina. Desde $156.990 ARS.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Guillermina",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "dije-con-flores-no-me-olvides",
+  "name": "Dije con Flores No Me Olvides",
+  "price": "$ 20.000",
+  "images": [
+   "img/Dije_Con_Flores_No_Me_Olvides-1f0691.webp"
+  ],
+  "category": "Joyería",
+  "tags": [
+   "Joyería",
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "Dije de acero quirúrgico con flores naturales de no me olvides flotando en resina transparente. Viene con cordón. Una pieza delicada que guarda un pedacito de naturaleza.Flores de no me olvides, para no olvidar",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Maru",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "chaleco-peludo",
+  "name": "Chaleco Peludo",
+  "price": "$ 90.000",
+  "images": [
+   "img/mechi-chaleco-661854.webp"
+  ],
+  "category": "Moda y Accesorios",
+  "tags": [
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Mechi",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.8
+ },
+ {
+  "id": "gibeon",
+  "name": "Gibeon",
+  "price": "Desde $ 226.989",
+  "images": [],
+  "category": "Hogar",
+  "tags": [
+   "Hogar"
+  ],
+  "status": "Por encargo",
+  "description": "Hogar hecha a mano y personalizable por Guillermina. Desde $226.989 ARS.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Guillermina",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "collar-perlas-barrocas",
+  "name": "Collar Perlas Barrocas",
+  "price": "$ 70.000",
+  "images": [
+   "img/collar-perlas-barrocas-01-9c4255.webp",
+   "img/collar-perlas-barrocas-04-908b59.webp",
+   "img/collar-perlas-barrocas-03-e6a0b4.webp",
+   "img/collar-perlas-barrocas-02-04fa4d.webp"
+  ],
+  "category": "Joyería",
+  "tags": [
+   "Joyería",
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "No es un collar, es una pieza de arte. Hecho a mano con perlas barrocas, únicas por naturaleza, nunca perfectas, nunca iguales. Cada pieza lleva el tiempo y la intención de quien la armó. Para usar, para guardar, para regalar como se regala algo que importa.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Clarita",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.8
+ },
+ {
+  "id": "cinturon-de-cuero",
+  "name": "Cinturón de Cuero",
+  "price": "$ 98.000",
+  "images": [
+   "img/cinturon-de-cuero-01-eaf191.webp",
+   "img/cinturon-de-cuero-02-e1904e.webp",
+   "img/cinturon-de-cuero-03-d89da7.webp",
+   "img/cinturon-de-cuero-04-13a2de.webp"
+  ],
+  "category": "Moda y Accesorios",
+  "tags": [
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Mechi",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.8
+ },
+ {
+  "id": "imilac",
+  "name": "Imilac",
+  "price": "Desde $ 344.990",
+  "images": [],
+  "category": "Hogar",
+  "tags": [
+   "Hogar"
+  ],
+  "status": "Por encargo",
+  "description": "Hogar hecha a mano y personalizable por Guillermina. Desde $344.990 ARS.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Guillermina",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "pant-charms",
+  "name": "Pant Charms",
+  "price": "$ 15.000",
+  "images": [
+   "img/pant-charms-01-404510.webp",
+   "img/pant-charms-02-7099bf.webp"
+  ],
+  "category": "Joyería",
+  "tags": [
+   "Joyería",
+   "Moda y Accesorios"
+  ],
+  "status": "Disponible",
+  "description": "Dale una nueva vida a tus pantalones favoritos. Estos charms ajustables combinan perlas y cristales para crear un look sofisticado y único.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Clarita",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.8
+ },
+ {
+  "id": "tissint",
+  "name": "Tissint",
+  "price": "Desde $ 344.990",
+  "images": [],
+  "category": "Hogar",
+  "tags": [
+   "Hogar"
+  ],
+  "status": "Por encargo",
+  "description": "Hogar hecha a mano y personalizable por Guillermina. Desde $344.990 ARS.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Guillermina",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "orbita",
+  "name": "Órbita",
+  "price": "Desde $ 344.990",
+  "images": [],
+  "category": "Hogar",
+  "tags": [
+   "Hogar"
+  ],
+  "status": "Por encargo",
+  "description": "Hogar hecha a mano y personalizable por Guillermina. Desde $344.990 ARS.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Guillermina",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "escultura-en-ceramica-descanso",
+  "name": "Escultura en Cerámica \"Descanso\"",
+  "price": "$ 95.000",
+  "images": [
+   "img/escultura-descanso-04-a0a1c1.webp",
+   "img/escultura-descanso-01-ffd2ec.webp",
+   "img/escultura-descanso-02-cccbf3.webp",
+   "img/escultura-descanso-03-49ab7f.webp"
+  ],
+  "category": "Hogar",
+  "tags": [
+   "Hogar"
+  ],
+  "status": "Disponible",
+  "description": "Una pequeña figura de cerámica esmaltada a mano, de unos diez centímetros, que captura ese momento tan difícil de atrapar: el de no hacer nada. Sentada, con la mirada perdida en algún lugar tranquilo. \"Descanso\" nació en el taller de Sole y estuvo en la exposición ConArteVas de Villa Allende, con éxito desde el primer día. Cada escultura es única. \nIncluye bloque de madera.Ver más",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Sole",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.8
+ },
+ {
+  "id": "escultura-en-ceramica-paseo",
+  "name": "Escultura en Cerámica \"Paseo\"",
+  "price": "$ 120.000",
+  "images": [
+   "img/escultura-paseo-01-60bf49.webp",
+   "img/escultura-paseo-02-ef96d7.webp",
+   "img/escultura-paseo-03-431c9b.webp"
+  ],
+  "category": "Hogar",
+  "tags": [
+   "Hogar"
+  ],
+  "status": "Disponible",
+  "description": "Una pequeña figura de cerámica esmaltada a mano, de unos diez centímetros, que captura ese momento tan difícil de atrapar: el de la dulzura de no hacer nada. Paseando, relajando, dando lugar a la mente para descansar. \"Pasea\" nació en el taller de Sole y estuvo en la exposición ConArteVas de Villa Allende, con éxito desde el primer día. Cada escultura es única.\nIncluye el bloque de madera.Ver más",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Sole",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.8
+ },
+ {
+  "id": "espejo-noche-estrellada",
+  "name": "Espejo \"Noche Estrellada\"",
+  "price": "Desde $ 75.000",
+  "images": [
+   "img/espejo-noche-estrellada-01-dbf521.webp",
+   "img/espejo-noche-estrellada-02-f12e71.webp",
+   "img/espejo-noche-estrellada-03-56b65b.webp",
+   "img/espejo-noche-estrellada-04-baf55c.webp"
+  ],
+  "category": "Hogar",
+  "tags": [
+   "Hogar"
+  ],
+  "status": "Por encargo",
+  "description": "Un espejo de mosaico en forma de arco, armado azulejo por azulejo en el taller de Aldu en Villa María, Córdoba.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Aldu",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.8
+ },
+ {
+  "id": "espejo-geometrico-circular",
+  "name": "Espejo \"Geométrico\" Circular",
+  "price": "$ 75.000",
+  "images": [
+   "img/espejo-geometrico-circular-07-9a6860.webp",
+   "img/espejo-geometrico-circular-01-fc186f.webp",
+   "img/espejo-geometrico-circular-03-b6a75e.webp",
+   "img/espejo-geometrico-circular-04-33a5e9.webp",
+   "img/espejo-geometrico-circular-06-9c2380.webp",
+   "img/espejo-geometrico-circular-02-f54464.webp",
+   "img/espejo-geometrico-circular-05-344adf.webp"
+  ],
+  "category": "Hogar",
+  "tags": [
+   "Hogar"
+  ],
+  "status": "Disponible",
+  "description": "Un espejo de mosaico en forma circular, armado azulejo por azulejo en el taller de Aldu en Villa María, Córdoba. El modelo Geométrico combina blanco, negro y detalles de color en un diseño geométrico que suma carácter sin romper la armonía del espacio.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Aldu",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "taza-y-plato-personalizados-mi-mitad",
+  "name": "Taza y plato personalizados \"Mi mitad\"",
+  "price": "Desde $ 41.125",
+  "images": [
+   "img/taza-mi-mitad-01-ec469a.webp",
+   "img/taza-mi-mitad-03-aec09b.webp",
+   "img/taza-mi-mitad-06-08ac01.webp",
+   "img/taza-mi-mitad-04-1329b5.webp",
+   "img/taza-mi-mitad-02-8008c1.webp"
+  ],
+  "category": "Hogar",
+  "tags": [
+   "Hogar",
+   "Cerámica"
+  ],
+  "status": "Por encargo",
+  "description": "Que tu próximo regalo sea el más especial de todo. Personaliza tu pedido y recibilo justo a tiempo de la ocasión!",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Giovanna",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.8
+ },
+ {
+  "id": "taza-personalizada-calada-pedi-tu-frase",
+  "name": "Taza Personalizada Calada | Pedí tu frase",
+  "price": "Desde $ 23.625",
+  "images": [
+   "img/taza-personalizada-calada-02-defa36.webp",
+   "img/taza-personalizada-calada-01-50d9d6.webp"
+  ],
+  "category": "Hogar",
+  "tags": [
+   "Hogar",
+   "Cerámica"
+  ],
+  "status": "Por encargo",
+  "description": "Descubrí esta taza con plato de cerámica artesanal, diseñada y modelada a mano. Ideal para disfrutar tus infusiones favoritas con estilo y calidez.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Giovanna",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.8
+ },
+ {
+  "id": "dije-no-me-olvides",
+  "name": "Dije No Me Olvides",
+  "price": "$ 20.000",
+  "images": [
+   "img/dije-no-me-olvides-f3fbcb.webp"
+  ],
+  "category": "Joyería",
+  "tags": [
+   "Joyería"
+  ],
+  "status": "",
+  "description": "Joyería hecha a mano y personalizable por Maru. $20.000 ARS.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Maru",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "dije-flor-verbena-roja",
+  "name": "Dije Flor Verbena Roja",
+  "price": "$ 20.000",
+  "images": [
+   "img/Dije_Flor_Verbena_Roja-39d858.webp"
+  ],
+  "category": "Joyería",
+  "tags": [
+   "Joyería",
+   "Moda y Accesorios"
+  ],
+  "status": "",
+  "description": "Dije de acero quirúrgico con flor natural de verbena roja preservada en resina nacarada. Viene con cordón. Un color que no pasa desapercibido.La intensidad de la verbena roja",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Maru",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "chaleco-tostado-con-flecos",
+  "name": "Chaleco Tostado con Flecos",
+  "price": "$ 85.000",
+  "images": [
+   "img/chaleco-tostado-flecos-13c43d.webp"
+  ],
+  "category": "Moda y Accesorios",
+  "tags": [
+   "Moda y Accesorios"
+  ],
+  "status": "",
+  "description": "Este chaleco es lo que le falta a tu outfit cuando no sabés cómo levantarlo. Hecho 100% en cuero argentino — un material tan noble que hace que cada pieza sea única, con su propia textura y caída.El chaleco que levanta cualquier outfit",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Mechi",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "taza-con-plato-de-ceramica-artesanal",
+  "name": "Taza con Plato de Cerámica Artesanal | Colección Shine",
+  "price": "$ 31.500",
+  "images": [
+   "img/taza-con-plato-de-ceramica-artesanal-02-41deaf.webp",
+   "img/taza-con-plato-de-ceramica-artesanal-04-3cff67.webp",
+   "img/taza-con-plato-de-ceramica-artesanal-01-5224c5.webp",
+   "img/taza-con-plato-de-ceramica-artesanal-03-bfa0e7.webp"
+  ],
+  "category": "Hogar",
+  "tags": [
+   "Hogar",
+   "Cerámica"
+  ],
+  "status": "",
+  "description": "Descubrí esta taza con plato de cerámica artesanal, diseñada y modelada a mano. Ideal para disfrutar tus infusiones favoritas con estilo y calidez.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Giovanna",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.75
+ },
+ {
+  "id": "taza-con-plato-de-ceramica-artesanal1",
+  "name": "Taza con Plato de Cerámica Artesanal | Colección Shine",
+  "price": "$ 31.500",
+  "images": [
+   "img/taza-shine-rosa-02-c6d873.webp",
+   "img/taza-shine-rosa-01-a01eea.webp",
+   "img/taza-shine-rosa-03-049da3.webp",
+   "img/taza-shine-rosa-05-459093.webp",
+   "img/taza-shine-rosa-04-b054c7.webp"
+  ],
+  "category": "Hogar",
+  "tags": [
+   "Hogar",
+   "Cerámica"
+  ],
+  "status": "",
+  "description": "Descubrí esta taza con plato de cerámica artesanal, diseñada y modelada a mano. Ideal para disfrutar tus infusiones favoritas con estilo y calidez.",
+  "inspiration": "",
+  "url": "#demo",
+  "artist": {
+   "name": "Giovanna",
+   "bio": "",
+   "image": "",
+   "store": "",
+   "instagram": ""
+  },
+  "ratio": 0.8
+ }
+]

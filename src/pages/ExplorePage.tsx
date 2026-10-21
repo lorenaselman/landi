@@ -7,6 +7,7 @@ import { ProductOverlay } from '../components/ProductOverlay'
 import { SearchBox } from '../components/SearchBox'
 import { ArtistDrawer, ArtistsTrigger } from '../components/ArtistDrawer'
 import { Chip } from '../components/Chip'
+import { BRAND } from '../lib/concept'
 
 const ease = [0.22, 1, 0.36, 1] as const
 const DRAWER_ID = 'artistas-panel'
@@ -117,7 +118,7 @@ export default function ExplorePage() {
         )}
       </section>
 
-      <ProductOverlay basePath="/explorar" items={items} title="Explorar — Landi" />
+      <ProductOverlay basePath="/explorar" items={items} title={`Explorar — ${BRAND}`} />
     </>
   )
 }

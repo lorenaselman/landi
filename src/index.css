@@ -53,10 +53,10 @@ body::after {
   transition: opacity 400ms ease;
 }
 body::before {
-  background-image: linear-gradient(rgb(246 238 226 / 0.3), rgb(246 238 226 / 0.3)), url('/textures/texture-light.jpg');
+  background-image: linear-gradient(rgb(246 238 226 / 0.3), rgb(246 238 226 / 0.3)), url('./assets/textures/texture-light.jpg');
 }
 body::after {
-  background-image: linear-gradient(rgb(28 16 9 / 0.45), rgb(28 16 9 / 0.45)), url('/textures/texture-dark.jpg');
+  background-image: linear-gradient(rgb(28 16 9 / 0.45), rgb(28 16 9 / 0.45)), url('./assets/textures/texture-dark.jpg');
   opacity: 0;
 }
 :root[data-theme='dark'] body::after {
@@ -82,7 +82,8 @@ html.theme-fade *::after {
     @apply font-sans text-ink antialiased;
     font-weight: 450;
     letter-spacing: 0.005em;
-    background: transparent;
+    background: rgb(var(--bg));
+    isolation: isolate;
   }
   h1, h2, h3 {
     letter-spacing: -0.025em;

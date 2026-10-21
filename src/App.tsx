@@ -6,8 +6,11 @@ import { Footer } from './components/Footer'
 import { Cursor } from './components/Cursor'
 import { SmoothScroll, useLenis } from './components/SmoothScroll'
 import { ShopPage } from './pages/ShopPage'
+import { DemoNotice } from './components/DemoNotice'
+import { CONCEPT } from './lib/concept'
 
-const SellPage = lazy(() => import('./pages/SellPage'))
+// The sell page shows the real team and story, so the concept build leaves it out.
+const SellPage = import.meta.env.VITE_CONCEPT === '1' ? null : lazy(() => import('./pages/SellPage'))
 const ExplorePage = lazy(() => import('./pages/ExplorePage'))
 
 function Page({ children }: { children: React.ReactNode }) {
@@ -49,6 +52,7 @@ export default function App() {
           Saltar al contenido
         </a>
         <Cursor />
+        {CONCEPT && <DemoNotice />}
         <Header />
         <ScrollTopOnPageChange page={page} />
         <LayoutGroup>
@@ -60,7 +64,7 @@ export default function App() {
                   <Route path="/pieza/:id" element={<ShopPage />} />
                   <Route path="/explorar" element={<ExplorePage />} />
                   <Route path="/explorar/pieza/:id" element={<ExplorePage />} />
-                  <Route path="/quiero-vender" element={<SellPage />} />
+                  {SellPage && <Route path="/quiero-vender" element={<SellPage />} />}
                   <Route path="*" element={<ShopPage />} />
                 </Routes>
               </Suspense>

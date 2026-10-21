@@ -4,6 +4,7 @@ import { isTodo, whatsappLink, type Product } from '../lib/products'
 import { ButtonLink } from './Button'
 import { Avatar } from './Avatar'
 import { ProductImage } from './ProductImage'
+import { CONCEPT } from '../lib/concept'
 import { useLenis } from './SmoothScroll'
 import { useReducedMotion } from '../hooks/useMedia'
 
@@ -257,7 +258,9 @@ export function ProductPanel({
                   )}
                 </div>
                 <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-                  {isTodo(product.artist.instagram) ? (
+                  {CONCEPT ? (
+                    <span className="text-muted">@usuario · ejemplo</span>
+                  ) : isTodo(product.artist.instagram) ? (
                     <span className="italic text-muted">Instagram: {product.artist.instagram}</span>
                   ) : (
                     <a href={`https://instagram.com/${ig}`} target="_blank" rel="noopener noreferrer" className="font-medium underline-offset-4 hover:underline">

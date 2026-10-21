@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:concept": "python3 -I scripts/concept_data.py && tsc -b && vite build --mode concept && python3 -I scripts/concept_page.py"
   },
   "dependencies": {
     "framer-motion": "11.18.2",
@@ -30,6 +31,7 @@
     "tailwindcss": "3.4.17",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.30.1",
-    "vite": "^6.3.5"
+    "vite": "^6.3.5",
+    "vite-plugin-singlefile": "2.0.3"
   }
 }

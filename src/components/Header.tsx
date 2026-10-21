@@ -4,6 +4,7 @@ import { motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import { Logo } from './Logo'
 import { ThemeToggle } from './ThemeToggle'
 import { LIVE_SITE } from '../lib/products'
+import { CONCEPT } from '../lib/concept'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `whitespace-nowrap rounded-full px-2 py-2 text-sm transition-colors sm:px-3 ${isActive ? 'text-ink' : 'text-muted hover:text-ink'}`
@@ -38,14 +39,19 @@ export function Header() {
           <NavLink to="/explorar" className={navClass}>
             Explorar
           </NavLink>
-          <a href={`${LIVE_SITE}/creadores`} className={`${navClass({ isActive: false })} hidden sm:inline-flex`}>
+          {!CONCEPT && (
+            <a href={`${LIVE_SITE}/creadores`} className={`${navClass({ isActive: false })} hidden sm:inline-flex`}>
             Artistas
           </a>
-          <NavLink to="/quiero-vender" className={navClass}>
+          )}
+          {!CONCEPT && (
+            <NavLink to="/quiero-vender" className={navClass}>
             Quiero vender
           </NavLink>
+          )}
           <span className="mx-1 hidden h-5 w-px bg-line sm:block" aria-hidden />
-          <a
+          {!CONCEPT && (
+            <a
             href={`${LIVE_SITE}/auth`}
             aria-label="Mi cuenta"
             className="hidden h-10 w-10 place-items-center rounded-full text-ink transition-colors hover:bg-ink/5 sm:grid"
@@ -55,6 +61,7 @@ export function Header() {
               <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" strokeLinecap="round" />
             </svg>
           </a>
+          )}
           <a
             href={`${LIVE_SITE}/carrito`}
             aria-label="Carrito"

@@ -11,9 +11,11 @@
       (function () {
         var t
         try { t = localStorage.getItem('landi-theme') } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = document.documentElement.getAttribute('data-theme')
         if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         document.documentElement.setAttribute('data-theme', t)
-        if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#422715')
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta && t === 'dark') meta.setAttribute('content', '#422715')
       })()
     </script>
     <title>Landi — Piezas hechas a mano</title>

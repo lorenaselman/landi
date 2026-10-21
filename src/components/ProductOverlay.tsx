@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { products, type Product } from '../lib/products'
 import { ProductPanel } from './ProductPanel'
+import { BRAND } from '../lib/concept'
 
 /**
  * Renders the detail panel for `${basePath}/pieza/:id` on top of a page that
@@ -31,7 +32,7 @@ export function ProductOverlay({ basePath, items, title }: { basePath: string; i
   )
 
   useEffect(() => {
-    document.title = open ? `${open.name} — por ${open.artist.name} | Landi` : title
+    document.title = open ? `${open.name} — por ${open.artist.name} | ${BRAND}` : title
   }, [open, title])
 
   const shared = !!(location.state as { fromGrid?: boolean } | null)?.fromGrid

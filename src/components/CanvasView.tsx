@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, useDragControls, useMotionValue, useTransform, animate } from 'framer-motion'
 import { cropFor, type Product } from '../lib/products'
+import { ProductImage } from './ProductImage'
 
 const CELL_W = 260
 const CELL_H = 360
@@ -91,7 +92,7 @@ export function CanvasView({ items, search }: { items: Product[]; search: string
                   aria-label={`${p.name}, por ${p.artist.name}`}
                 >
                   <div className="overflow-hidden rounded-xl bg-line/60 shadow-sm transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:shadow-xl" style={{ aspectRatio: cropFor(p.id) }}>
-                    <img src={p.images[0]} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <ProductImage name={p.name} src={p.images[0]} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   </div>
                   <p className="mt-2 truncate text-xs text-muted opacity-0 transition-opacity group-hover:opacity-100">
                     {p.name} · {p.artist.name}

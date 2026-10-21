@@ -66,6 +66,9 @@ importers:
       vite:
         specifier: ^6.3.5
         version: 6.4.4(jiti@1.21.7)(yaml@2.9.1)
+      vite-plugin-singlefile:
+        specifier: 2.0.3
+        version: 2.0.3(rollup@4.64.7)(vite@6.4.4(jiti@1.21.7)(yaml@2.9.1))
 
 packages:
 
@@ -1348,6 +1351,13 @@ packages:
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
 
+  vite-plugin-singlefile@2.0.3:
+    resolution: {integrity: sha512-OEBEwdX8nCGPSdtaB1D7rryYnT+YfPTS8ojL1TDyeUF+bWDCTfRriQqw6T0vl9EbKI/KMg7szN3awst6cLrKkA==}
+    engines: {node: '>18.0.0'}
+    peerDependencies:
+      rollup: ^4.24.3
+      vite: ^5.4.10
+
   vite@6.4.4:
     resolution: {integrity: sha512-xGjU/SyjeNyb0E4KxXBvYz/1C+3JXuujvf2hXNOtnlcE+58o5ajd9N2/n2VhkiJvpCP2qQasnUpx5PXNeI+p1Q==}
     engines: {node: ^18.0.0 || ^20.0.0 || >=22.0.0}
@@ -2610,6 +2620,12 @@ snapshots:
       punycode: 2.3.1
 
   util-deprecate@1.0.2: {}
+
+  vite-plugin-singlefile@2.0.3(rollup@4.64.7)(vite@6.4.4(jiti@1.21.7)(yaml@2.9.1)):
+    dependencies:
+      micromatch: 4.0.8
+      rollup: 4.64.7
+      vite: 6.4.4(jiti@1.21.7)(yaml@2.9.1)
 
   vite@6.4.4(jiti@1.21.7)(yaml@2.9.1):
     dependencies:

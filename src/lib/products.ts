@@ -1,8 +1,10 @@
 import raw from '../data/products.json'
+import conceptImages from '../data/concept-images.json'
+import { CONCEPT, DEMO_HREF } from './concept'
 
 export const TODO = 'TODO: confirm with artist'
-export const LIVE_SITE = 'https://landicreators.me'
-export const WHATSAPP = 'https://wa.me/17869740412'
+export const LIVE_SITE = CONCEPT ? DEMO_HREF : 'https://landicreators.me'
+export const WHATSAPP = CONCEPT ? DEMO_HREF : 'https://wa.me/17869740412'
 
 export type Artist = {
   name: string
@@ -31,7 +33,25 @@ export type Product = {
   artist: Artist
 }
 
-export const products = raw as Product[]
+const localImages = conceptImages as Record<string, string>
+
+/** In the concept build: local photos only, no live links, placeholder artist details. */
+const toConcept = (p: Product): Product => ({
+  ...p,
+  images: p.images.map((u) => localImages[u] ?? u).filter((u) => u.startsWith('img/')),
+  description: p.description.replace(/\s*Landi\. Cada pieza es única\. No hay dos iguales\.$/, '').trim(),
+  inspiration: 'Texto de ejemplo: acá va lo que inspiró a la artista a crear esta pieza.',
+  url: DEMO_HREF,
+  artist: {
+    name: p.artist.name,
+    bio: 'Bio de ejemplo. En la versión final, acá va la historia de la artista, su taller y su forma de trabajar.',
+    image: '',
+    store: '',
+    instagram: 'usuario',
+  },
+})
+
+export const products = CONCEPT ? (raw as Product[]).map(toConcept) : (raw as Product[])
 
 export const isTodo = (value: string) => !value || value.startsWith('TODO')
 
