@@ -32,7 +32,7 @@ export function DemoNotice() {
           bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
         }}
       >
-        Concepto de diseño · productos de muestra, sin compras
+        Concepto de rediseño de Landi · no es la tienda oficial
       </p>
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 z-[70] flex justify-center px-4" style={{ bottom: 'calc(64px + env(safe-area-inset-bottom, 0px))' }}>
         <AnimatePresence>

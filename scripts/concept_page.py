@@ -19,9 +19,9 @@ app = re.findall(r'<script type="module"[^>]*>.*?</script>', html, re.S)
 assert styles and app, 'expected inlined CSS and JS'
 
 page = '\n'.join([
-    '<title>Taller Marketplace Concept</title>',
+    '<title>Landi Redesign Concept</title>',
     '<meta name="robots" content="noindex">',
-    '<meta name="description" content="Concepto de diseño de un marketplace de piezas hechas a mano. Productos de muestra.">',
+    '<meta name="description" content="Concepto de rediseño de Landi. No es la tienda oficial; las compras están desactivadas.">',
     *fonts,
     theme,
     *styles,

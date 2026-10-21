@@ -39,7 +39,6 @@ const localImages = conceptImages as Record<string, string>
 const toConcept = (p: Product): Product => ({
   ...p,
   images: p.images.map((u) => localImages[u] ?? u).filter((u) => u.startsWith('img/')),
-  description: p.description.replace(/\s*Landi\. Cada pieza es única\. No hay dos iguales\.$/, '').trim(),
   inspiration: 'Texto de ejemplo: acá va lo que inspiró a la artista a crear esta pieza.',
   url: DEMO_HREF,
   artist: {
