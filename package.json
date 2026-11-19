@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "build:concept": "python3 -I scripts/concept_data.py && tsc -b && vite build --mode concept && python3 -I scripts/concept_page.py"
+    "build:concept": "python3 -I scripts/concept_data.py && tsc -b && vite build --mode concept && python3 -I scripts/concept_page.py",
+    "record:video": "node scripts/record-video.mjs"
   },
   "dependencies": {
     "framer-motion": "11.18.2",
@@ -26,7 +27,9 @@
     "eslint": "^9.25.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
+    "ffmpeg-static": "5.2.0",
     "globals": "^16.0.0",
+    "playwright-core": "1.48.2",
     "postcss": "8.5.6",
     "tailwindcss": "3.4.17",
     "typescript": "~5.8.3",

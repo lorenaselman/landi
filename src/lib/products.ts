@@ -50,7 +50,26 @@ const toConcept = (p: Product): Product => ({
   },
 })
 
-export const products = CONCEPT ? (raw as Product[]).map(toConcept) : (raw as Product[])
+/**
+ * Showcase mode (VITE_SHOWCASE=1, used for the promo video): only products whose
+ * photos still load. The old image storage behind the other photos was removed.
+ */
+const SHOWCASE = import.meta.env.VITE_SHOWCASE === '1'
+const toShowcase = (list: Product[]) => {
+  const ok = list
+    .map((p) => ({ ...p, images: p.images.filter((u) => !u.includes('supabase.co')) }))
+    .filter((p) => p.images.length > 0)
+  // Alternate artists so the first rows show the range of the catalog.
+  const byArtist = new Map<string, Product[]>()
+  for (const p of ok) byArtist.set(p.artist.name, [...(byArtist.get(p.artist.name) ?? []), p])
+  const queues = [...byArtist.values()]
+  const mixed: Product[] = []
+  while (mixed.length < ok.length) for (const q of queues) if (q.length) mixed.push(q.shift()!)
+  return mixed
+}
+
+const base = CONCEPT ? (raw as Product[]).map(toConcept) : (raw as Product[])
+export const products = SHOWCASE ? toShowcase(base) : base
 
 export const isTodo = (value: string) => !value || value.startsWith('TODO')
 
