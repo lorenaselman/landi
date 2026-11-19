@@ -19,6 +19,8 @@ export const config = {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean),
+  /** Public address of the site, used to build invitation links. */
+  publicSiteUrl: (process.env.PUBLIC_SITE_URL ?? 'http://localhost:5173').replace(/\/$/, ''),
   /** Widths we generate; requests snap up to the nearest one. */
   widths: [160, 320, 640, 1024, 1600] as const,
 }

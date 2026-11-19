@@ -1,4 +1,5 @@
-// pnpm admin:create <email> "<Nombre>"  — asks for the password (hidden), or reads ADMIN_PASSWORD
+// pnpm admin:create <email> "<Nombre>"  — Landi team account; asks for the password (hidden), or reads ADMIN_PASSWORD
+// (Artists get their accounts through invitation links from the panel.)
 // pnpm admin:list
 // pnpm admin:remove <email>
 import { createInterface } from 'node:readline'
@@ -38,9 +39,11 @@ try {
     const admin = await createAdmin(db, email, name, password)
     console.log(`Cuenta creada: ${admin.name} <${admin.email}>. Entrá en /admin.`)
   } else if (cmd === 'list') {
-    const { rows } = await db.query<{ email: string; name: string; last_login_at: Date | null }>('select email, name, last_login_at from admin_users order by email')
+    const { rows } = await db.query<{ email: string; name: string; role: string; artist: string | null; last_login_at: Date | null }>(
+      'select u.email, u.name, u.role, a.name artist, u.last_login_at from admin_users u left join artists a on a.slug = u.artist_slug order by u.role, u.email',
+    )
     if (!rows.length) console.log('No hay cuentas. Creá una con: pnpm admin:create <email> "<Nombre>"')
-    for (const r of rows) console.log(`${r.name} <${r.email}> · último ingreso: ${r.last_login_at ? r.last_login_at.toISOString().slice(0, 16).replace('T', ' ') : 'nunca'}`)
+    for (const r of rows) console.log(`${r.role === 'artist' ? `Artista (${r.artist})` : 'Equipo'} · ${r.name} <${r.email}> · último ingreso: ${r.last_login_at ? r.last_login_at.toISOString().slice(0, 16).replace('T', ' ') : 'nunca'}`)
   } else if (cmd === 'remove') {
     if (!email) throw new Error('Uso: pnpm admin:remove <email>')
     const { affectedRows } = await db.query('delete from admin_users where email = $1', [email.trim().toLowerCase()])

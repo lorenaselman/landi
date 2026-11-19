@@ -52,6 +52,9 @@ pnpm admin:remove tu@email.com
 | `GET /api/search?q=` | Búsqueda sin tildes y con tolerancia a errores ("tasa" → Taza); primero las coincidencias en el nombre |
 | `/api/admin/*` | Login, pendientes, inspiraciones, Instagram, fotos con error y reintentos, historial (requiere sesión) |
 
+- **Cuentas:** el equipo de Landi (crea con `pnpm admin:create`) ve y edita todo. Cada **artista** tiene su propio acceso y solo ve y edita sus piezas (inspiración) y su perfil (Instagram y biografía); el servidor lo controla en cada pedido.
+- **Invitaciones:** en el panel → Artistas → *Invitar*. Se genera un enlace único que dura 7 días y sirve una vez; se manda por WhatsApp (el botón arma el mensaje). La artista pone su email y su contraseña y entra directo. Si se olvida la contraseña, el equipo genera un enlace nuevo; *Quitar acceso* borra su cuenta y cierra sus sesiones.
+- La biografía escrita en el panel reemplaza a la importada y el importador nunca la pisa. Configurá `PUBLIC_SITE_URL` en producción para que los enlaces de invitación usen el dominio real.
 - **Panel:** `/admin`. Login con contraseña cifrada (scrypt), sesión de 12 h en cookie `httpOnly` + `SameSite=Strict`, bloqueo tras 5 intentos fallidos y cada cambio queda en el historial con quién y cuándo.
 - **Producción:** definí `NODE_ENV=production` y, si el sitio y la API están en dominios distintos, `ALLOWED_ORIGINS=https://tu-dominio`.
 - El sitio arranca con la copia de `products.json` (aparece al instante) y la reemplaza por los datos de la API; si la API no responde, sigue funcionando con la copia.

@@ -28,7 +28,7 @@ type Row = {
 
 const COLS = `
   p.id, p.name, p.price_label, p.category, p.tags, p.status, p.description, p.inspiration, p.url,
-         a.name a_name, a.bio a_bio, a.image_url a_image, a.store_url a_store, a.instagram a_instagram,
+         a.name a_name, coalesce(nullif(a.bio_override, ''), a.bio) a_bio, a.image_url a_image, a.store_url a_store, a.instagram a_instagram,
          (select json_agg(json_build_object('id', i.id, 'source_url', i.source_url, 'width', i.width, 'height', i.height,
                  'color', i.dominant_color, 'blur', i.blur_data_url) order by i.position)
             from product_images i where i.product_id = p.id) media`
