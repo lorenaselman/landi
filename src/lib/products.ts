@@ -3,14 +3,14 @@ import conceptImages from '../data/concept-images.json'
 import { CONCEPT, DEMO_HREF } from './concept'
 
 export const TODO = 'TODO: confirm with artist'
-export const LIVE_SITE = CONCEPT ? DEMO_HREF : 'https://landicreators.me'
+export const LIVE_SITE = CONCEPT ? DEMO_HREF : 'https://landiamano.com'
 export const WHATSAPP = CONCEPT ? DEMO_HREF : 'https://wa.me/17869740412'
 
 export type Artist = {
   name: string
   bio: string
   image: string
-  /** Artist's store on the live site, e.g. https://landicreators.me/clarita */
+  /** Artist's store on the live site, e.g. https://landiamano.com/clarita */
   store: string
   /** Instagram username without the @ */
   instagram: string
@@ -50,15 +50,10 @@ const toConcept = (p: Product): Product => ({
   },
 })
 
-/**
- * Showcase mode (VITE_SHOWCASE=1, used for the promo video): only products whose
- * photos still load. The old image storage behind the other photos was removed.
- */
+/** Showcase mode (VITE_SHOWCASE=1, used for the promo video): artists alternate in the grid. */
 const SHOWCASE = import.meta.env.VITE_SHOWCASE === '1'
 const toShowcase = (list: Product[]) => {
-  const ok = list
-    .map((p) => ({ ...p, images: p.images.filter((u) => !u.includes('supabase.co')) }))
-    .filter((p) => p.images.length > 0)
+  const ok = list.filter((p) => p.images.length > 0)
   // Alternate artists so the first rows show the range of the catalog.
   const byArtist = new Map<string, Product[]>()
   for (const p of ok) byArtist.set(p.artist.name, [...(byArtist.get(p.artist.name) ?? []), p])
