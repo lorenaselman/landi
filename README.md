@@ -1,5 +1,13 @@
 # Landi — rediseño (prototipo)
 
+## Etapas del proyecto
+
+| Etapa | Dónde | Qué tiene |
+|---|---|---|
+| **v1 — Frontend** | etiqueta [`v1-frontend`](https://github.com/lorenaselman/landi/releases/tag/v1-frontend) · rama [`frontend-v1`](https://github.com/lorenaselman/landi/tree/frontend-v1) | Rediseño completo sin servidor. Capturas y el problema de las fotos documentado en su README. |
+| **Fase 1 — Cargador de imágenes** | commit `f334240` | PostgreSQL, importador de landiamano.com, `/api/images` con WebP y caché. |
+| **Fase 2 — Catálogo, búsqueda y panel** | commits `be3f2a3` · `a9ab292` | API del catálogo, búsqueda tolerante a errores, panel `/admin` y acceso por artista. |
+
 Prototipo independiente del rediseño de [landicreators.me](https://landicreators.me): tienda tipo Cosmos, detalle de pieza con transición compartida y una página **Quiero vender** con postulación en pasos.
 
 ## Correrlo
