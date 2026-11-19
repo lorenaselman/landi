@@ -1,7 +1,8 @@
 import { useCallback, useEffect } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
-import { products, type Product } from '../lib/products'
+import type { Product } from '../lib/products'
+import { useCatalog } from '../lib/catalog'
 import { ProductPanel } from './ProductPanel'
 import { BRAND } from '../lib/concept'
 
@@ -14,7 +15,8 @@ export function ProductOverlay({ basePath, items, title }: { basePath: string; i
   const navigate = useNavigate()
   const location = useLocation()
   const search = location.search
-  const open = id ? products.find((p) => p.id === id) : undefined
+  const { products, byId } = useCatalog()
+  const open = id ? byId(id) : undefined
 
   const list = open && items.some((p) => p.id === open.id) ? items : products
   const step = useCallback(

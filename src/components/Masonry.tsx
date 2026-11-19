@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { cropFor, type Product } from '../lib/products'
+import type { Product } from '../lib/products'
+import { useCatalog } from '../lib/catalog'
 import { ProductCard, TOUCH_CAPTION } from './ProductCard'
 import { useFinePointer, useReducedMotion } from '../hooks/useMedia'
 
@@ -16,6 +17,7 @@ export function Masonry({ items, search, basePath = '' }: { items: Product[]; se
   const [width, setWidth] = useState(0)
   const fine = useFinePointer()
   const reduced = useReducedMotion()
+  const { cropFor } = useCatalog()
 
   useLayoutEffect(() => {
     const el = ref.current
@@ -40,7 +42,7 @@ export function Masonry({ items, search, basePath = '' }: { items: Product[]; se
       return slot
     })
     return { slots, height: Math.max(0, ...heights), cols }
-  }, [items, width, fine])
+  }, [items, width, fine, cropFor])
 
   // Arrow keys move focus between cards in reading order.
   const onKeyDown = (index: number) => (e: KeyboardEvent<HTMLAnchorElement>) => {

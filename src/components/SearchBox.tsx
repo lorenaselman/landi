@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { highlight, search, artistIndex, type ArtistHit } from '../lib/search'
+import { highlight } from '../lib/search'
+import { searchLocal, searchServer, useCatalog, type ArtistHit } from '../lib/catalog'
 import type { Product } from '../lib/products'
 import { Avatar } from './Avatar'
 import { ProductImage } from './ProductImage'
@@ -40,7 +41,25 @@ export function SearchBox({
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
 
-  const results = useMemo(() => search(query), [query])
+  const catalog = useCatalog()
+  const { artistIndex } = catalog
+  // Local results appear instantly; the server's typo-tolerant results replace them when they arrive.
+  const local = useMemo(() => searchLocal(catalog, query), [catalog, query])
+  const [server, setServer] = useState<{ q: string; r: NonNullable<Awaited<ReturnType<typeof searchServer>>> } | null>(null)
+  useEffect(() => {
+    const q = query.trim()
+    if (!q) return
+    const ctl = new AbortController()
+    const t = window.setTimeout(async () => {
+      const r = await searchServer(catalog, q, ctl.signal)
+      if (r && !ctl.signal.aborted) setServer({ q, r })
+    }, 150)
+    return () => {
+      window.clearTimeout(t)
+      ctl.abort()
+    }
+  }, [catalog, query])
+  const results = server && server.q === query.trim() ? server.r : local
   const options: Option[] = useMemo(
     () => [
       ...results.products.map((product) => ({ kind: 'product' as const, product })),

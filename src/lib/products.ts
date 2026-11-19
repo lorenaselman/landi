@@ -66,29 +66,16 @@ const toShowcase = (list: Product[]) => {
   return mixed
 }
 
-const base = CONCEPT ? (raw as Product[]).map(toConcept) : (raw as Product[])
-export const products = SHOWCASE ? toShowcase(base) : base
+/** Applies the build mode (concept / showcase) to a product list from the bundle or the API. */
+export function prepareProducts(list: Product[]) {
+  const base = CONCEPT ? list.map(toConcept) : list
+  return SHOWCASE ? toShowcase(base) : base
+}
+
+/** Snapshot bundled at build time; the live catalog comes from /api/products (see catalog.ts). */
+export const bundledProducts = prepareProducts(raw as Product[])
 
 export const isTodo = (value: string) => !value || value.startsWith('TODO')
-
-/** Grid crops cycle through these so the masonry reads as mixed, editorial shapes. */
-const CROPS = [0.75, 1, 0.68, 0.8, 0.75, 1.15, 0.68, 0.9]
-const indexById = new Map(products.map((p, i) => [p.id, i]))
-export const cropFor = (id: string) => CROPS[(indexById.get(id) ?? 0) % CROPS.length]
-
-const unique = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b, 'es'))
-export const categories = unique(products.flatMap((p) => [p.category, ...p.tags]).filter((c) => c && c !== 'Otro'))
-export const artists = unique(products.map((p) => p.artist.name))
-
-export type Filter = { category: string | null; artist: string | null }
-
-export function filterProducts({ category, artist }: Filter) {
-  return products.filter(
-    (p) =>
-      (!category || p.category === category || p.tags.includes(category)) &&
-      (!artist || p.artist.name === artist),
-  )
-}
 
 export function whatsappLink(p: Product) {
   const text = `Hola, quiero consultar la entrega de ${p.name} de ${p.artist.name}.`

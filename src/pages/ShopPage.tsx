@@ -1,7 +1,8 @@
 import { useMemo, useRef } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
-import { artists, categories, filterProducts, LIVE_SITE, products } from '../lib/products'
+import { LIVE_SITE } from '../lib/products'
+import { useCatalog } from '../lib/catalog'
 import { Masonry } from '../components/Masonry'
 import { CanvasView } from '../components/CanvasView'
 import { ProductOverlay } from '../components/ProductOverlay'
@@ -54,7 +55,8 @@ function Hero() {
   // Stay above the grid while the search is usable, then step behind it.
   const zIndex = useTransform(scrollYProgress, (v) => (v < 0.35 ? 20 : 0))
   const visibility = useTransform(scrollYProgress, (v) => (v > 0.72 ? 'hidden' : 'visible'))
-  const heroItems = HERO_IDS.map((id) => products.find((p) => p.id === id)).filter((p) => p !== undefined)
+  const { byId } = useCatalog()
+  const heroItems = HERO_IDS.map((id) => byId(id)).filter((p) => p !== undefined)
 
   return (
     <div ref={ref} className="relative h-[118svh]">
@@ -145,7 +147,8 @@ export function ShopPage() {
   const category = params.get('categoria')
   const artist = params.get('artista')
   const view = params.get('vista') === 'lienzo' ? 'lienzo' : 'grilla'
-  const items = useMemo(() => filterProducts({ category, artist }), [category, artist])
+  const { artists, categories, filterProducts } = useCatalog()
+  const items = useMemo(() => filterProducts({ category, artist }), [filterProducts, category, artist])
   const search = location.search
 
   const setParam = (key: string, value: string | null) => {

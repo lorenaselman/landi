@@ -8,10 +8,13 @@ import { SmoothScroll, useLenis } from './components/SmoothScroll'
 import { ShopPage } from './pages/ShopPage'
 import { DemoNotice } from './components/DemoNotice'
 import { CONCEPT } from './lib/concept'
+import { loadLiveCatalog } from './lib/catalog'
 
 // The sell page shows the real team and story, so the concept build leaves it out.
 const SellPage = import.meta.env.VITE_CONCEPT === '1' ? null : lazy(() => import('./pages/SellPage'))
 const ExplorePage = lazy(() => import('./pages/ExplorePage'))
+// The admin panel needs the API, so the static concept build leaves it out.
+const AdminPage = import.meta.env.VITE_CONCEPT === '1' ? null : lazy(() => import('./pages/AdminPage'))
 
 function Page({ children }: { children: React.ReactNode }) {
   return (
@@ -38,6 +41,19 @@ function ScrollTopOnPageChange({ page }: { page: string }) {
 
 export default function App() {
   const location = useLocation()
+
+  useEffect(() => {
+    loadLiveCatalog()
+  }, [])
+
+  // The admin panel is a tool, not part of the shop: its own layout, native cursor, no smooth scroll.
+  if (AdminPage && location.pathname.startsWith('/admin')) {
+    return (
+      <Suspense fallback={<div className="min-h-screen" />}>
+        <AdminPage />
+      </Suspense>
+    )
+  }
   // The shop and its product overlay are one "page", so the grid stays mounted behind the panel.
   const page = location.pathname.startsWith('/quiero-vender')
     ? 'vender'

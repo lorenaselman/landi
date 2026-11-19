@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { categories, filterProducts } from '../lib/products'
+import { useCatalog } from '../lib/catalog'
 import { Masonry } from '../components/Masonry'
 import { ProductOverlay } from '../components/ProductOverlay'
 import { SearchBox } from '../components/SearchBox'
@@ -20,7 +20,8 @@ export default function ExplorePage() {
   const category = params.get('categoria')
   const artist = params.get('artista')
   const [drawer, setDrawer] = useState(false)
-  const items = useMemo(() => filterProducts({ category, artist }), [category, artist])
+  const { categories, filterProducts } = useCatalog()
+  const items = useMemo(() => filterProducts({ category, artist }), [filterProducts, category, artist])
 
   const setParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(params)

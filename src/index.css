@@ -114,6 +114,11 @@ html.theme-fade *::after {
   .eyebrow {
     @apply text-[11px] font-semibold uppercase tracking-[0.2em] text-muted;
   }
+  /* Form fields (admin panel). */
+  .field {
+    @apply w-full rounded-2xl border border-line px-4 py-2.5 text-[15px] text-ink outline-none transition-colors placeholder:text-muted/80 focus:border-ink/40;
+    background: rgb(var(--surface) / 0.55);
+  }
   /* Translucent surface: the paper grain stays visible through it. */
   .glass {
     background: rgb(var(--surface) / 0.62);

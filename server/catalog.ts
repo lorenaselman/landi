@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { parse, type HTMLElement } from 'node-html-parser'
 import type { DB } from './db'
 import { fetchWithRetry, mapLimit } from './http'
+import { listProducts } from './queries'
 
 export type ScrapedArtist = { slug: string; name: string; bio: string; imageUrl: string; storeUrl: string }
 export type ScrapedProduct = {
@@ -22,7 +23,6 @@ export type ScrapedProduct = {
 }
 export type Catalog = { artists: ScrapedArtist[]; products: ScrapedProduct[] }
 
-const TODO = 'TODO: confirm with artist'
 const STATUS_FROM_SCHEMA: Record<string, string> = {
   InStock: 'Disponible',
   PreOrder: 'Por encargo',
@@ -136,7 +136,28 @@ export async function scrapeCatalog(site: string, log: (msg: string) => void = (
  * Upserts the scraped catalog. Fields we curate ourselves (inspiration, Instagram)
  * are never overwritten by the import; photos that disappeared are removed.
  */
-export async function saveCatalog(db: DB, { artists, products }: Catalog) {
+export type SyncSummary = { added: string[]; updated: string[]; removed: string[] }
+
+export async function saveCatalog(db: DB, { artists, products }: Catalog): Promise<SyncSummary> {
+  // Snapshot before writing, to report what changed.
+  const before = new Map(
+    (
+      await db.query<{ id: string; name: string; sig: string }>(
+        `select id, name, concat_ws('|', name, price_label, status, category, description, array_to_string(tags, ','),
+           coalesce((select string_agg(split_part(source_url, '?', 1), ',' order by position) from product_images i where i.product_id = p.id), '')) sig
+         from products p`,
+      )
+    ).rows.map((r) => [r.id, r]),
+  )
+  const sig = (p: ScrapedProduct) =>
+    [p.name, p.priceLabel, p.status, p.category, p.description, p.tags.join(','), p.images.map((u) => u.split('?')[0]).join(',')].join('|')
+  const seen = new Set(products.map((p) => p.id))
+  const summary: SyncSummary = {
+    added: products.filter((p) => !before.has(p.id)).map((p) => p.name),
+    updated: products.filter((p) => before.has(p.id) && before.get(p.id)!.sig !== sig(p)).map((p) => p.name),
+    removed: [...before.values()].filter((r) => !seen.has(r.id)).map((r) => r.name),
+  }
+
   await db.transaction(async (tx) => {
     for (const a of artists) {
       await tx.query(
@@ -173,47 +194,12 @@ export async function saveCatalog(db: DB, { artists, products }: Catalog) {
     // Products no longer listed on the live shop.
     await tx.query('delete from products where not (id = any($1::text[]))', [products.map((p) => p.id)])
   })
+  return summary
 }
 
-export type ExportedImage = { id: string; width: number | null; height: number | null; color: string | null; blur: string | null }
-
-/** Writes the catalog in the frontend's products.json shape, plus `media` for the image loader. */
+/** Writes the catalog in the frontend's products.json shape (the static fallback bundled with the site). */
 export async function exportCatalogJson(db: DB, file: string) {
-  const products = (
-    await db.query<{
-      id: string; name: string; price_label: string; category: string; tags: string[]; status: string
-      description: string; inspiration: string; url: string
-      a_name: string; a_bio: string; a_image: string; a_store: string; a_instagram: string
-    }>(
-      `select p.*, a.name a_name, a.bio a_bio, a.image_url a_image, a.store_url a_store, a.instagram a_instagram
-       from products p join artists a on a.slug = p.artist_slug order by p.position`,
-    )
-  ).rows
-  const images = (
-    await db.query<{ id: string; product_id: string; source_url: string; width: number | null; height: number | null; dominant_color: string | null; blur_data_url: string | null }>(
-      'select id, product_id, source_url, width, height, dominant_color, blur_data_url from product_images order by product_id, position',
-    )
-  ).rows
-
-  const out = products.map((p) => {
-    const own = images.filter((i) => i.product_id === p.id)
-    const first = own[0]
-    return {
-      id: p.id,
-      name: p.name,
-      price: p.price_label,
-      images: own.map((i) => i.source_url),
-      category: p.category,
-      tags: p.tags,
-      status: p.status,
-      description: p.description,
-      inspiration: p.inspiration || TODO,
-      url: p.url,
-      ratio: first?.width && first.height ? Math.round((first.width / first.height) * 1000) / 1000 : 0.8,
-      artist: { name: p.a_name, bio: p.a_bio || TODO, image: p.a_image, store: p.a_store, instagram: p.a_instagram || TODO },
-      media: own.map((i): ExportedImage => ({ id: i.id, width: i.width, height: i.height, color: i.dominant_color, blur: i.blur_data_url })),
-    }
-  })
-  writeFileSync(file, JSON.stringify(out, null, 2) + '\n')
-  return out.length
+  const products = await listProducts(db)
+  writeFileSync(file, JSON.stringify(products, null, 2) + '\n')
+  return products.length
 }

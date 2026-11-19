@@ -15,7 +15,11 @@
     "start": "tsx server/index.ts",
     "db:import": "tsx server/cli/import.ts",
     "images:warm": "tsx server/cli/warm.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:sync": "tsx server/cli/sync.ts",
+    "admin:create": "tsx server/cli/admin.ts create",
+    "admin:list": "tsx server/cli/admin.ts list",
+    "admin:remove": "tsx server/cli/admin.ts remove"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.2.15",

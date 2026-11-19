@@ -11,6 +11,14 @@ export const config = {
   storageDir: process.env.STORAGE_DIR ?? resolve(root, 'server/storage'),
   /** Public site the catalog is imported from. */
   sourceSite: process.env.SOURCE_SITE ?? 'https://landiamano.com',
+  /**
+   * Sites allowed to send admin writes besides the API's own host (comma-separated).
+   * The Vite dev server proxies /api from :5173, so it's trusted by default in development.
+   */
+  allowedOrigins: (process.env.ALLOWED_ORIGINS ?? (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173,http://127.0.0.1:5173'))
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
   /** Widths we generate; requests snap up to the nearest one. */
   widths: [160, 320, 640, 1024, 1600] as const,
 }

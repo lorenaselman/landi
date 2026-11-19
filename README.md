@@ -33,6 +33,29 @@ pnpm build && pnpm start   # producción: la API también sirve el sitio compila
 - El importador nunca pisa lo que cargamos a mano (`inspiration`, `instagram`) y borra fotos que ya no están en el sitio.
 - En el navegador, `ProductImage` muestra el color y la vista previa al instante, elige el tamaño con `srcset`, reintenta dos veces, luego prueba la foto original y recién después muestra el recuadro con el nombre.
 
+## Backend (fase 2: catálogo, búsqueda y panel de contenido)
+
+```bash
+pnpm db:sync                                # importa landiamano.com + fotos + versiones, y resume qué cambió
+pnpm admin:create tu@email.com "Tu nombre"  # crea una cuenta del panel (pide la contraseña, mín. 10 caracteres)
+pnpm admin:list                             # cuentas y último ingreso
+pnpm admin:remove tu@email.com
+```
+
+> La base local (PGlite) solo se puede abrir en un proceso a la vez: cerrá `pnpm dev` antes de correr `db:sync` o `admin:*`.
+
+| Endpoint | Qué hace |
+|---|---|
+| `GET /api/products?categoria=&artista=` | Catálogo en orden de la tienda (mismo formato que `products.json`) |
+| `GET /api/products/:id` | Una pieza |
+| `GET /api/artists` · `GET /api/categories` | Artistas y categorías con cantidad de piezas |
+| `GET /api/search?q=` | Búsqueda sin tildes y con tolerancia a errores ("tasa" → Taza); primero las coincidencias en el nombre |
+| `/api/admin/*` | Login, pendientes, inspiraciones, Instagram, fotos con error y reintentos, historial (requiere sesión) |
+
+- **Panel:** `/admin`. Login con contraseña cifrada (scrypt), sesión de 12 h en cookie `httpOnly` + `SameSite=Strict`, bloqueo tras 5 intentos fallidos y cada cambio queda en el historial con quién y cuándo.
+- **Producción:** definí `NODE_ENV=production` y, si el sitio y la API están en dominios distintos, `ALLOWED_ORIGINS=https://tu-dominio`.
+- El sitio arranca con la copia de `products.json` (aparece al instante) y la reemplaza por los datos de la API; si la API no responde, sigue funcionando con la copia.
+
 ## Stack
 
 Vite + React 19 + TypeScript · Tailwind CSS 3 (tokens en `src/index.css`) · Framer Motion · Lenis (scroll con inercia) · React Router.

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { artistIndex, fold } from '../lib/search'
+import { fold } from '../lib/search'
+import { useCatalog } from '../lib/catalog'
 import { Avatar } from './Avatar'
 
 const ease = [0.22, 1, 0.36, 1] as const
@@ -18,6 +19,7 @@ export function ArtistsTrigger({
   onToggle: () => void
   controls: string
 }) {
+  const { artistIndex } = useCatalog()
   const active = open || !!selected
   return (
     <button
@@ -62,7 +64,8 @@ export function ArtistDrawer({
   const [query, setQuery] = useState('')
   const listRef = useRef<HTMLDivElement>(null)
 
-  const filtered = useMemo(() => artistIndex.filter((a) => fold(a.name).includes(fold(query.trim()))), [query])
+  const { artistIndex } = useCatalog()
+  const filtered = useMemo(() => artistIndex.filter((a) => fold(a.name).includes(fold(query.trim()))), [artistIndex, query])
   const groups = useMemo(() => {
     const map = new Map<string, typeof filtered>()
     for (const a of filtered) {

@@ -1,7 +1,8 @@
 import { useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, useDragControls, useMotionValue, useTransform, animate } from 'framer-motion'
-import { cropFor, type Product } from '../lib/products'
+import type { Product } from '../lib/products'
+import { useCatalog } from '../lib/catalog'
 import { ProductImage } from './ProductImage'
 
 const CELL_W = 260
@@ -13,6 +14,7 @@ const CELL_H = 360
  */
 export function CanvasView({ items, search }: { items: Product[]; search: string }) {
   const navigate = useNavigate()
+  const { cropFor } = useCatalog()
   const moved = useRef(false)
   const controls = useDragControls()
   const cols = Math.max(3, Math.ceil(Math.sqrt(items.length * 1.4)))
