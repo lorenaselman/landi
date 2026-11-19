@@ -35,7 +35,7 @@ export default function ExplorePage() {
 
   return (
     <>
-      <div className="glass sticky top-16 z-30 border-b border-line md:top-20">
+      <div className="glass sticky top-24 z-30 border-b border-line md:top-28">
         <div className="container-x py-3">
           <SearchBox
             variant="bar"

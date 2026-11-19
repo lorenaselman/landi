@@ -9,10 +9,13 @@ import { ShopPage } from './pages/ShopPage'
 import { DemoNotice } from './components/DemoNotice'
 import { CONCEPT } from './lib/concept'
 import { loadLiveCatalog } from './lib/catalog'
+import { CartAddedSheet } from './components/CartAddedSheet'
 
 // The sell page shows the real team and story, so the concept build leaves it out.
 const SellPage = import.meta.env.VITE_CONCEPT === '1' ? null : lazy(() => import('./pages/SellPage'))
 const ExplorePage = lazy(() => import('./pages/ExplorePage'))
+const CartPage = lazy(() => import('./pages/CartPage'))
+const OrderPage = lazy(() => import('./pages/OrderPage'))
 // The admin panel needs the API, so the static concept build leaves it out.
 const AdminPage = import.meta.env.VITE_CONCEPT === '1' ? null : lazy(() => import('./pages/AdminPage'))
 
@@ -59,7 +62,11 @@ export default function App() {
     ? 'vender'
     : location.pathname.startsWith('/explorar')
       ? 'explorar'
-      : 'tienda'
+      : location.pathname.startsWith('/carrito')
+        ? 'carrito'
+        : location.pathname.startsWith('/pedido')
+          ? 'pedido'
+          : 'tienda'
 
   return (
     <MotionConfig reducedMotion="user">
@@ -68,7 +75,7 @@ export default function App() {
           Saltar al contenido
         </a>
         <Cursor />
-        {CONCEPT && <DemoNotice />}
+        {CONCEPT ? <DemoNotice /> : <CartAddedSheet />}
         <Header />
         <ScrollTopOnPageChange page={page} />
         <LayoutGroup>
@@ -79,6 +86,8 @@ export default function App() {
                   <Route path="/" element={<ShopPage />} />
                   <Route path="/pieza/:id" element={<ShopPage />} />
                   <Route path="/explorar" element={<ExplorePage />} />
+                  {!CONCEPT && <Route path="/carrito" element={<CartPage />} />}
+                  {!CONCEPT && <Route path="/pedido/:token" element={<OrderPage />} />}
                   <Route path="/explorar/pieza/:id" element={<ExplorePage />} />
                   {SellPage && <Route path="/quiero-vender" element={<SellPage />} />}
                   <Route path="*" element={<ShopPage />} />

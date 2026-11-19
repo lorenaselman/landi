@@ -21,6 +21,23 @@ export const config = {
     .filter(Boolean),
   /** Public address of the site, used to build invitation links. */
   publicSiteUrl: (process.env.PUBLIC_SITE_URL ?? 'http://localhost:5173').replace(/\/$/, ''),
+  /** Public address of the API (for the Mercado Pago webhook). Defaults to the site address. */
+  publicApiUrl: (process.env.PUBLIC_API_URL ?? process.env.PUBLIC_SITE_URL ?? 'http://localhost:5173').replace(/\/$/, ''),
+  /** WhatsApp number for receipts and questions (digits only). */
+  whatsappNumber: (process.env.WHATSAPP_NUMBER ?? '17869740412').replace(/\D/g, ''),
+  /** Bank details shown after a transfer order. Private: set them in .env, never in the code. */
+  transfer: {
+    holder: process.env.TRANSFER_HOLDER ?? '',
+    alias: process.env.TRANSFER_ALIAS ?? '',
+    cvu: process.env.TRANSFER_CVU ?? '',
+    cuit: process.env.TRANSFER_CUIT ?? '',
+  },
+  /** Mercado Pago Checkout Pro. Use TEST- credentials while testing. */
+  mercadoPago: {
+    accessToken: process.env.MP_ACCESS_TOKEN ?? '',
+    webhookSecret: process.env.MP_WEBHOOK_SECRET ?? '',
+    apiUrl: process.env.MP_API_URL ?? 'https://api.mercadopago.com',
+  },
   /** Widths we generate; requests snap up to the nearest one. */
   widths: [160, 320, 640, 1024, 1600] as const,
 }

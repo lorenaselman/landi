@@ -6,6 +6,7 @@ import { Logo } from '../components/Logo'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { imageUrl } from '../lib/images'
 import { fold } from '../lib/search'
+import { formatArs } from '../lib/pricing'
 
 /* ───────────────────────── API ───────────────────────── */
 
@@ -32,7 +33,7 @@ async function api<T>(path: string, init?: { method?: string; body?: unknown }):
 type Account = { id: number; email: string; name: string; role: 'admin' | 'artist'; artistSlug: string | null; artistName?: string | null }
 type Overview = {
   products: number; missing_inspiration: number; artists: number; missing_instagram: number
-  images_failed: number; artists_without_access: number
+  images_failed: number; artists_without_access: number; orders_attention: number
 }
 type AdminProduct = { id: string; name: string; inspiration: string; artist: string; url: string; cover: { id: string; color: string | null; blur: string | null } | null }
 type AdminArtist = {
@@ -209,15 +210,15 @@ function AcceptInvite({ token, onDone }: { token: string; onDone: (a: Account) =
 
 /* ───────────────────────── Dashboard ───────────────────────── */
 
-type Tab = 'inspiraciones' | 'artistas' | 'fotos' | 'historial'
+type Tab = 'inspiraciones' | 'artistas' | 'pedidos' | 'fotos' | 'historial'
 const TAB_LABEL: Record<'admin' | 'artist', Record<Tab, string>> = {
-  admin: { inspiraciones: 'Inspiraciones', artistas: 'Artistas', fotos: 'Fotos', historial: 'Historial' },
-  artist: { inspiraciones: 'Mis piezas', artistas: 'Mi perfil', fotos: 'Fotos', historial: 'Historial' },
+  admin: { inspiraciones: 'Inspiraciones', artistas: 'Artistas', pedidos: 'Pedidos', fotos: 'Fotos', historial: 'Historial' },
+  artist: { inspiraciones: 'Mis piezas', artistas: 'Mi perfil', pedidos: 'Mis ventas', fotos: 'Fotos', historial: 'Historial' },
 }
 
 function Dashboard({ account, onSignedOut }: { account: Account; onSignedOut: () => void }) {
   const isArtist = account.role === 'artist'
-  const tabs: Tab[] = isArtist ? ['inspiraciones', 'artistas', 'historial'] : ['inspiraciones', 'artistas', 'fotos', 'historial']
+  const tabs: Tab[] = isArtist ? ['inspiraciones', 'artistas', 'pedidos', 'historial'] : ['inspiraciones', 'artistas', 'pedidos', 'fotos', 'historial']
   const [tab, setTab] = useState<Tab>('inspiraciones')
   const [overview, setOverview] = useState<Overview | null>(null)
   const [toast, setToast] = useState('')
@@ -246,11 +247,13 @@ function Dashboard({ account, onSignedOut }: { account: Account; onSignedOut: ()
       ? [
           { tab: 'inspiraciones', label: 'Piezas sin inspiración', value: `${overview.missing_inspiration} de ${overview.products}`, done: overview.missing_inspiration === 0, doneLabel: 'Completo' },
           { tab: 'artistas', label: 'Tu Instagram', value: 'Falta cargarlo', done: overview.missing_instagram === 0, doneLabel: 'Listo' },
+          { tab: 'pedidos', label: 'Ventas para enviar', value: String(overview.orders_attention), done: overview.orders_attention === 0, doneLabel: 'Ninguna' },
         ]
       : [
           { tab: 'inspiraciones', label: 'Piezas sin inspiración', value: `${overview.missing_inspiration} de ${overview.products}`, done: overview.missing_inspiration === 0, doneLabel: 'Completo' },
           { tab: 'artistas', label: 'Artistas sin Instagram', value: `${overview.missing_instagram} de ${overview.artists}`, done: overview.missing_instagram === 0, doneLabel: 'Completo' },
           { tab: 'artistas', label: 'Artistas sin acceso', value: `${overview.artists_without_access} de ${overview.artists}`, done: overview.artists_without_access === 0, doneLabel: 'Todas' },
+          { tab: 'pedidos', label: 'Transferencias por confirmar', value: String(overview.orders_attention), done: overview.orders_attention === 0, doneLabel: 'Ninguna' },
           { tab: 'fotos', label: 'Fotos con error', value: String(overview.images_failed), done: overview.images_failed === 0, doneLabel: 'Ninguna' },
         ]
 
@@ -259,7 +262,7 @@ function Dashboard({ account, onSignedOut }: { account: Account; onSignedOut: ()
       <p className="eyebrow">Hola, {account.name}</p>
       <h1 className="mt-2 text-4xl font-light md:text-5xl">{isArtist ? `Tu tienda: ${account.artistName ?? ''}` : 'Qué falta completar'}</h1>
 
-      <div className={`mt-8 grid gap-3 ${isArtist ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
+      <div className={`mt-8 grid gap-3 ${isArtist ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-5'}`}>
         {tiles.map((t) => (
           <button
             key={t.label}
@@ -293,6 +296,7 @@ function Dashboard({ account, onSignedOut }: { account: Account; onSignedOut: ()
       <section className="mt-8">
         {tab === 'inspiraciones' && <Inspirations isArtist={isArtist} onSaved={() => notify('Inspiración guardada')} onError={guard} />}
         {tab === 'artistas' && <Artists isArtist={isArtist} notify={notify} onError={guard} />}
+        {tab === 'pedidos' && <Orders isArtist={isArtist} notify={notify} onError={guard} />}
         {tab === 'fotos' && !isArtist && <Photos onFixed={() => notify('Foto recuperada')} onError={guard} />}
         {tab === 'historial' && <History onError={guard} />}
       </section>
@@ -678,5 +682,196 @@ function History({ onError }: { onError: (e: unknown) => string }) {
         </li>
       ))}
     </ol>
+  )
+}
+
+/* ───────────────────────── Pedidos / Mis ventas ───────────────────────── */
+
+type OrderStatus = 'awaiting_transfer' | 'awaiting_payment' | 'paid' | 'payment_failed' | 'cancelled'
+type AdminOrder = {
+  id: number; number: number; status: OrderStatus; paymentMethod: 'transferencia' | 'mercadopago'; createdAt: string
+  items: { product_id: string; name: string; artist_name: string; unit_price: number; quantity: number }[]
+  itemsTotal: number; shippingMode: 'cordoba' | 'coordinar'; city: string; province: string
+  subtotal?: number; discountType?: string; discountAmount?: number; coupon?: string | null; shippingCost?: number; total?: number
+  events?: { status: string; note: string; editor: string | null; created_at: string }[]
+  buyer: { name: string; email: string; phone: string; address: string; postalCode: string; notes: string } | null
+}
+
+const STATUS: Record<OrderStatus, { label: string; tone: string }> = {
+  awaiting_transfer: { label: 'Esperando transferencia', tone: 'bg-ink/10 text-ink' },
+  awaiting_payment: { label: 'Esperando pago en Mercado Pago', tone: 'bg-ink/10 text-ink' },
+  paid: { label: 'Pagado', tone: 'bg-accent text-on-accent' },
+  payment_failed: { label: 'Pago rechazado', tone: 'border border-accent text-accent' },
+  cancelled: { label: 'Cancelado', tone: 'border border-line text-muted' },
+}
+const FILTERS: { value: OrderStatus | ''; label: string }[] = [
+  { value: '', label: 'Todos' },
+  { value: 'awaiting_transfer', label: 'Esperando transferencia' },
+  { value: 'awaiting_payment', label: 'Esperando Mercado Pago' },
+  { value: 'paid', label: 'Pagados' },
+  { value: 'payment_failed', label: 'Pago rechazado' },
+  { value: 'cancelled', label: 'Cancelados' },
+]
+
+function Orders({ isArtist, notify, onError }: { isArtist: boolean; notify: (msg: string) => void; onError: (e: unknown) => string }) {
+  const [filter, setFilter] = useState<OrderStatus | ''>(isArtist ? 'paid' : '')
+  const [rows, setRows] = useState<AdminOrder[] | null>(null)
+  const [error, setError] = useState('')
+  const load = useCallback(() => {
+    setRows(null)
+    return api<AdminOrder[]>(`/orders${filter ? `?estado=${filter}` : ''}`).then(setRows, (e) => setError(onError(e)))
+  }, [filter, onError])
+  useEffect(() => {
+    load()
+  }, [load])
+
+  return (
+    <>
+      <div className="no-scrollbar flex gap-1 overflow-x-auto" role="group" aria-label="Filtrar pedidos">
+        {FILTERS.map((f) => (
+          <button
+            key={f.value}
+            type="button"
+            aria-pressed={filter === f.value}
+            onClick={() => setFilter(f.value)}
+            className={`min-h-10 shrink-0 rounded-full px-4 text-sm transition-colors ${filter === f.value ? 'bg-ink text-bg' : 'text-muted hover:text-ink'}`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+      {error && <p role="alert" className="mt-4 text-sm text-accent">{error}</p>}
+      <div className="mt-6 grid gap-4">
+        {rows === null ? (
+          <p className="text-muted">Cargando…</p>
+        ) : rows.length === 0 ? (
+          <Empty>{isArtist ? 'Todavía no hay ventas con este estado.' : 'No hay pedidos con este estado.'}</Empty>
+        ) : (
+          rows.map((o) => <OrderCard key={o.id} order={o} isArtist={isArtist} notify={notify} onError={onError} onChanged={load} />)
+        )}
+      </div>
+    </>
+  )
+}
+
+function OrderCard({ order, isArtist, notify, onError, onChanged }: {
+  order: AdminOrder; isArtist: boolean; notify: (m: string) => void; onError: (e: unknown) => string; onChanged: () => void
+}) {
+  const [confirmCancel, setConfirmCancel] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const s = STATUS[order.status]
+
+  const change = async (status: 'paid' | 'cancelled') => {
+    setBusy(true)
+    setError('')
+    try {
+      await api(`/orders/${order.id}/status`, { method: 'POST', body: { status } })
+      notify(status === 'paid' ? `Pedido #${order.number}: pago recibido` : `Pedido #${order.number} cancelado`)
+      onChanged()
+    } catch (e) {
+      setError(onError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <article className="glass rounded-card border border-line p-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-xl font-semibold">Pedido #{order.number}</h3>
+          <p className="text-sm text-muted">
+            {fmtDate(order.createdAt)} · {order.paymentMethod === 'transferencia' ? 'Transferencia' : 'Mercado Pago'}
+          </p>
+        </div>
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${s.tone}`}>{s.label}</span>
+      </header>
+
+      <ul className="mt-4 divide-y divide-line border-y border-line">
+        {order.items.map((i) => (
+          <li key={i.product_id} className="flex justify-between gap-4 py-2.5 text-sm">
+            <span className="min-w-0">
+              {i.quantity} × {i.name}
+              {!isArtist && <span className="text-muted"> · {i.artist_name}</span>}
+            </span>
+            <span className="shrink-0 tabular-nums">{formatArs(i.unit_price * i.quantity)}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-4 grid gap-5 sm:grid-cols-2">
+        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
+          {isArtist ? (
+            <>
+              <dt className="text-muted">Tus piezas</dt>
+              <dd className="tabular-nums">{formatArs(order.itemsTotal)}</dd>
+            </>
+          ) : (
+            <>
+              <dt className="text-muted">Productos</dt>
+              <dd className="tabular-nums">{formatArs(order.subtotal ?? 0)}</dd>
+              {!!order.discountAmount && (
+                <>
+                  <dt className="text-muted">{order.discountType === 'coupon' ? `Código ${order.coupon}` : 'Descuento por transferencia (5%)'}</dt>
+                  <dd className="tabular-nums">−{formatArs(order.discountAmount)}</dd>
+                </>
+              )}
+              <dt className="text-muted">Envío</dt>
+              <dd className="tabular-nums">{order.shippingMode === 'cordoba' ? formatArs(order.shippingCost ?? 0) : 'A coordinar'}</dd>
+              <dt className="font-semibold">Total</dt>
+              <dd className="font-semibold tabular-nums">{formatArs(order.total ?? 0)}</dd>
+            </>
+          )}
+        </dl>
+        <div className="text-sm">
+          <p className="font-semibold">Envío a {order.city}, {order.province}</p>
+          <p className="text-muted">{order.shippingMode === 'cordoba' ? 'Córdoba capital' : 'Costo a coordinar con el comprador'}</p>
+          {order.buyer ? (
+            <div className="mt-2 space-y-0.5">
+              <p>{order.buyer.name}</p>
+              <p className="text-muted">{order.buyer.address} · CP {order.buyer.postalCode}</p>
+              <p className="text-muted">
+                <a href={`mailto:${order.buyer.email}`} className="underline-offset-4 hover:underline">{order.buyer.email}</a> · {order.buyer.phone}
+              </p>
+              {order.buyer.notes && <p className="mt-2 rounded-xl bg-ink/[0.06] px-3 py-2">“{order.buyer.notes}”</p>}
+            </div>
+          ) : (
+            <p className="mt-2 text-muted">Los datos del comprador aparecen cuando el pago esté confirmado.</p>
+          )}
+        </div>
+      </div>
+
+      {!isArtist && order.status !== 'cancelled' && (
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+          {order.status === 'awaiting_transfer' && (
+            <Button type="button" onClick={() => change('paid')} disabled={busy} className="min-h-10 px-5 text-sm">Marcar pago recibido</Button>
+          )}
+          {confirmCancel ? (
+            <>
+              <Button type="button" variant="secondary" onClick={() => change('cancelled')} disabled={busy} className="min-h-10 px-4 text-sm">Sí, cancelar pedido</Button>
+              <Button type="button" variant="ghost" onClick={() => setConfirmCancel(false)} className="min-h-10 px-3 text-sm">Volver</Button>
+            </>
+          ) : (
+            <Button type="button" variant="ghost" onClick={() => setConfirmCancel(true)} className="min-h-10 px-3 text-sm">Cancelar pedido</Button>
+          )}
+          {error && <span role="alert" className="text-sm text-accent">{error}</span>}
+        </div>
+      )}
+      {!isArtist && !!order.events?.length && (
+        <details className="mt-3 text-xs text-muted">
+          <summary className="cursor-pointer">Historial del pedido</summary>
+          <ol className="mt-2 space-y-1">
+            {order.events.map((e, i) => (
+              <li key={i}>
+                {fmtDate(e.created_at)} · {STATUS[e.status as OrderStatus]?.label ?? e.status}
+                {e.note ? ` — ${e.note}` : ''}
+                {e.editor ? ` (${e.editor})` : ''}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </article>
   )
 }

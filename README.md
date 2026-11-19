@@ -7,6 +7,7 @@
 | **v1 — Frontend** | etiqueta [`v1-frontend`](https://github.com/lorenaselman/landi/releases/tag/v1-frontend) · rama [`frontend-v1`](https://github.com/lorenaselman/landi/tree/frontend-v1) | Rediseño completo sin servidor. Capturas y el problema de las fotos documentado en su README. |
 | **Fase 1 — Cargador de imágenes** | commit `f334240` | PostgreSQL, importador de landiamano.com, `/api/images` con WebP y caché. |
 | **Fase 2 — Catálogo, búsqueda y panel** | commits `be3f2a3` · `a9ab292` | API del catálogo, búsqueda tolerante a errores, panel `/admin` y acceso por artista. |
+| **Carrito y pedidos** | ver abajo | Carrito, finalizar compra (transferencia y Mercado Pago), página del pedido y pestaña Pedidos en el panel. |
 
 Prototipo independiente del rediseño de [landicreators.me](https://landicreators.me): tienda tipo Cosmos, detalle de pieza con transición compartida y una página **Quiero vender** con postulación en pasos.
 
@@ -66,6 +67,27 @@ pnpm admin:remove tu@email.com
 - **Panel:** `/admin`. Login con contraseña cifrada (scrypt), sesión de 12 h en cookie `httpOnly` + `SameSite=Strict`, bloqueo tras 5 intentos fallidos y cada cambio queda en el historial con quién y cuándo.
 - **Producción:** definí `NODE_ENV=production` y, si el sitio y la API están en dominios distintos, `ALLOWED_ORIGINS=https://tu-dominio`.
 - El sitio arranca con la copia de `products.json` (aparece al instante) y la reemplaza por los datos de la API; si la API no responde, sigue funcionando con la copia.
+
+## Carrito y pedidos
+
+Mismo recorrido que landiamano.com, con el diseño del rediseño:
+
+1. **Agregar al carrito** (detalle de la pieza) → aviso *Se agregó al carrito* con *Ver carrito (N)*, *Seguir comprando* y *También te puede gustar*. Solo se compran online las piezas *Disponible* con precio fijo; las *Por encargo* van a WhatsApp.
+2. **`/carrito`**: cantidades, *Quitar* con *Deshacer*, resumen con envío según CP, *Copiar link para compartir* (`/carrito?items=id:cantidad,…`) y *Sumá algo más*.
+3. **Finalizar compra**: nombre, email, teléfono, dirección, ciudad, provincia y CP; código de descuento y notas opcionales; novedades (desmarcado); transferencia o Mercado Pago.
+4. **`/pedido/:token`**: página privada del pedido. Transferencia: datos para transferir con *Copiar* y botón de WhatsApp para el comprobante. Mercado Pago: aprobado, pendiente o rechazado.
+
+**Reglas (iguales al sitio actual, en `src/lib/pricing.ts`, compartidas por el navegador y el servidor):** transferencia 5% off automático; el código `AMOR-AL-ARTE-10` da 10% y reemplaza al 5%; CP 5000–5023 (Córdoba capital) suma $15.000 de envío y el resto queda *a coordinar*. El servidor recalcula todo con los precios de la base: nunca usa el precio que manda el navegador. Los pedidos guardan nombre y precio de cada pieza al momento de comprar.
+
+| Endpoint | Qué hace |
+|---|---|
+| `POST /api/cart/quote` | Resumen con precios de la base, descuento y envío |
+| `POST /api/orders` | Crea el pedido (máx. 5 por IP cada 10 min) |
+| `GET /api/orders/:token` | Página privada del pedido; al volver de Mercado Pago confirma el pago con su API |
+| `POST /api/payments/mercadopago/webhook` | Notificaciones de Mercado Pago (valida la firma si hay `MP_WEBHOOK_SECRET`) |
+| `GET/POST /api/admin/orders…` | Pestaña *Pedidos* (equipo: todo, marcar pago recibido, cancelar) y *Mis ventas* (artista: solo sus piezas; datos del comprador cuando el pago está confirmado) |
+
+**Configuración:** copiá `.env.example` como `.env` y completá los datos de transferencia y las credenciales de **prueba** de Mercado Pago (`MP_ACCESS_TOKEN=TEST-…`). `.env` nunca se sube a GitHub. Sin credenciales, Mercado Pago aparece como *todavía no disponible*. En tu computadora el webhook no llega: el pago se confirma cuando Mercado Pago te devuelve a la página del pedido.
 
 ## Stack
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
-import { motion, useMotionValueEvent, useScroll } from 'framer-motion'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
+import { useCart } from '../lib/cart'
 import { Logo } from './Logo'
 import { ThemeToggle } from './ThemeToggle'
 import { LIVE_SITE } from '../lib/products'
@@ -15,6 +16,7 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false)
   // The dashboard keeps its search bar pinned under the header, so the header stays put there.
   const pinned = useLocation().pathname.startsWith('/explorar')
+  const { count } = useCart()
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0
@@ -30,6 +32,8 @@ export function Header() {
       animate={{ y: hidden && !pinned ? '-100%' : '0%' }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
     >
+      {/* Same promise as the live shop, in the redesign's voice. */}
+      <p className="flex h-8 items-center justify-center bg-ink text-xs font-semibold tracking-wide text-bg">5% off pagando por transferencia</p>
       <div className="container-x flex h-16 items-center justify-between gap-2 md:h-20">
         <Logo />
         <nav aria-label="Principal" className="flex items-center gap-0.5 md:gap-1">
@@ -62,19 +66,47 @@ export function Header() {
             </svg>
           </a>
           )}
-          <a
-            href={`${LIVE_SITE}/carrito`}
-            aria-label="Carrito"
-            className="grid h-10 w-10 place-items-center rounded-full text-ink transition-colors hover:bg-ink/5"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-              <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" strokeLinejoin="round" />
-              <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
-            </svg>
-          </a>
+          {CONCEPT ? (
+            <a href={`${LIVE_SITE}/carrito`} aria-label="Carrito" className="grid h-10 w-10 place-items-center rounded-full text-ink transition-colors hover:bg-ink/5">
+              <CartIcon />
+            </a>
+          ) : (
+            <Link
+              to="/carrito"
+              data-cart-icon
+              aria-label={count ? `Carrito, ${count} ${count === 1 ? 'pieza' : 'piezas'}` : 'Carrito vacío'}
+              className="relative grid h-10 w-10 place-items-center rounded-full text-ink transition-colors hover:bg-ink/5"
+            >
+              <CartIcon />
+              <AnimatePresence>
+                {count > 0 && (
+                  <motion.span
+                    key={count}
+                    initial={{ scale: 0.4, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.4, opacity: 0 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+                    className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold tabular-nums text-on-accent"
+                    aria-hidden
+                  >
+                    {count}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </Link>
+          )}
           <ThemeToggle />
         </nav>
       </div>
     </motion.header>
+  )
+}
+
+function CartIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" strokeLinejoin="round" />
+      <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+    </svg>
   )
 }

@@ -3,6 +3,7 @@ import { Hono } from 'hono'
 import type { DB } from './db'
 import { getVariant, ImageNotFound, OriginUnavailable } from './images'
 import { adminRoutes } from './admin'
+import { shopRoutes } from './shop'
 import { getProduct, listArtists, listCategories, listProducts, search } from './queries'
 
 export function createApp(db: DB, storage?: string) {
@@ -46,6 +47,8 @@ export function createApp(db: DB, storage?: string) {
       throw err
     }
   })
+
+  app.route('/api', shopRoutes(db))
 
   // Admin panel API: never cached.
   app.use('/api/admin/*', async (c, next) => {

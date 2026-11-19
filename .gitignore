@@ -26,3 +26,6 @@ dist-concept
 video/
 server/data/
 server/storage/
+
+# Private configuration (payment data, Mercado Pago credentials)
+.env

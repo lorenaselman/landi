@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
 import { isTodo, whatsappLink, type Product } from '../lib/products'
-import { ButtonLink } from './Button'
+import { Button, ButtonLink } from './Button'
+import { canBuy, cart, flyToCart } from '../lib/cart'
 import { Avatar } from './Avatar'
 import { ProductImage } from './ProductImage'
 import { CONCEPT } from '../lib/concept'
@@ -66,6 +67,8 @@ export function ProductPanel({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // The "added to cart" sheet sits on top and handles its own keys.
+      if (document.querySelector('[aria-labelledby="added-title"]')) return
       if (e.key === 'Escape') onClose()
       else if (e.key === 'ArrowRight') onNext()
       else if (e.key === 'ArrowLeft') onPrev()
@@ -126,6 +129,7 @@ export function ProductPanel({
         <div className="pointer-events-auto relative flex h-[62svh] shrink-0 items-center justify-center px-4 pb-3 pt-16 lg:h-full lg:flex-1 lg:p-12">
           <motion.div
             layoutId={shared && index === 0 ? `media-${product.id}` : undefined}
+            data-panel-media
             className="relative h-full w-full overflow-hidden"
             style={{ borderRadius: 18 }}
             drag={reduced ? false : true}
@@ -221,12 +225,31 @@ export function ProductPanel({
               </div>,
 
               <div key="cta" className="mt-6 flex flex-col gap-2.5">
-                <ButtonLink href={product.url}>Agregar al carrito</ButtonLink>
+                {CONCEPT ? (
+                  <ButtonLink href={product.url}>Agregar al carrito</ButtonLink>
+                ) : canBuy(product) ? (
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      flyToCart(dialogRef.current?.querySelector<HTMLImageElement>('[data-panel-media] img') ?? null)
+                      cart.add(product.id)
+                    }}
+                  >
+                    Agregar al carrito
+                  </Button>
+                ) : product.status === 'Agotado' ? (
+                  <Button type="button" disabled>Agotado</Button>
+                ) : (
+                  <ButtonLink href={whatsappLink(product)} external>Encargar por WhatsApp</ButtonLink>
+                )}
                 <ButtonLink href={whatsappLink(product)} variant="secondary" external>
-                  Encargar personalizado por WhatsApp
+                  ¿Querés algo distinto? Consultá por WhatsApp
                 </ButtonLink>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
                   Coordinamos el envío con la artista · Pagás con Mercado Pago o transferencia · Pieza hecha a mano por su artista
+                </p>
+                <p className="text-xs leading-relaxed text-muted">
+                  Si pagás por transferencia tenés 5% off, se aplica solo al finalizar la compra, sin código. No aplica a encargos por WhatsApp.
                 </p>
               </div>,
 
@@ -236,6 +259,14 @@ export function ProductPanel({
                   <p className="mt-3 whitespace-pre-line leading-relaxed">{product.description}</p>
                 </section>
               ),
+
+              <section key="envios" className="mt-12">
+                <h3 className="eyebrow">Envíos y pagos</h3>
+                <p className="mt-3 leading-relaxed">
+                  Coordinamos el envío y el retiro con {product.artist.name}. Escribinos por WhatsApp y te confirmamos costo y fecha.
+                </p>
+                <p className="mt-2 leading-relaxed text-muted">Mercado Pago o transferencia bancaria. Córdoba capital: $15.000 de envío; otras zonas, a coordinar.</p>
+              </section>,
 
               <section key="insp" className="mt-12">
                 <h3 className="font-display text-2xl font-light">Lo que inspiró esta pieza</h3>

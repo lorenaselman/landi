@@ -1,14 +1,23 @@
 /** fetch with a timeout and retries (exponential backoff) for flaky origins. */
 export async function fetchWithRetry(
   url: string,
-  { timeoutMs = 15_000, retries = 2, backoffMs = 600 }: { timeoutMs?: number; retries?: number; backoffMs?: number } = {},
+  {
+    timeoutMs = 15_000,
+    retries = 2,
+    backoffMs = 600,
+    method = 'GET',
+    headers = {},
+    body,
+  }: { timeoutMs?: number; retries?: number; backoffMs?: number; method?: string; headers?: Record<string, string>; body?: string } = {},
 ): Promise<Response> {
   let lastError: unknown
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const res = await fetch(url, {
+        method,
+        body,
         signal: AbortSignal.timeout(timeoutMs),
-        headers: { 'user-agent': 'LandiCatalogBot/1.0 (+image cache)' },
+        headers: { 'user-agent': 'LandiCatalogBot/1.0 (+image cache)', ...headers },
       })
       // 4xx won't get better by retrying; 5xx and network errors might.
       if (res.ok || (res.status >= 400 && res.status < 500)) return res

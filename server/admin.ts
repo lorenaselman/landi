@@ -4,6 +4,7 @@ import { config } from './config'
 import type { DB } from './db'
 import { createAdmin, login, loginBlocked, logout, requireAdmin, requireTeam, sha256, startSession, validatePassword, type Admin } from './auth'
 import { ensureOriginal, getVariant } from './images'
+import { setStatus, type OrderStatus } from './orders'
 
 export const INSPIRATION_MAX = 1200
 export const BIO_MAX = 2000
@@ -125,7 +126,10 @@ export function adminRoutes(db: DB, storage?: string) {
               (select count(*)::int from product_images i join products p on p.id = i.product_id
                  where i.status = 'failed' and ($1::text is null or p.artist_slug = $1)) images_failed,
               (select count(*)::int from artists a where exists (select 1 from products p where p.artist_slug = a.slug)
-                 and not exists (select 1 from admin_users u where u.artist_slug = a.slug) and $1::text is null) artists_without_access`,
+                 and not exists (select 1 from admin_users u where u.artist_slug = a.slug) and $1::text is null) artists_without_access,
+              (select count(distinct o.id)::int from orders o join order_items oi on oi.order_id = o.id
+                 where o.status = case when $1::text is null then 'awaiting_transfer' else 'paid' end
+                   and ($1::text is null or oi.artist_slug = $1)) orders_attention`,
       [mine],
     )
     return c.json(rows[0])
@@ -262,6 +266,68 @@ export function adminRoutes(db: DB, storage?: string) {
     } catch (err) {
       return c.json({ id, status: 'failed', error: err instanceof Error ? err.message : String(err) }, 502)
     }
+  })
+
+  /* ── Orders ─────────────────────────────────────────────────────
+     Team: every order. Artist: only orders with her pieces, only her lines, and
+     the buyer's contact details only once the payment is confirmed. */
+
+  app.get('/orders', async (c) => {
+    const mine = scope(c)
+    const status = c.req.query('estado') || null
+    const { rows } = await db.query<{
+      id: number; number: number; status: OrderStatus; payment_method: string; created_at: Date
+      name: string; email: string; phone: string; address: string; city: string; province: string; postal_code: string; notes: string
+      subtotal: number; discount_type: string; discount_amount: number; coupon_code: string | null
+      shipping_mode: string; shipping_cost: number; total: number
+      items: { product_id: string; name: string; artist_name: string; artist_slug: string; unit_price: number; quantity: number }[]
+      events: { status: string; note: string; editor: string | null; created_at: string }[]
+    }>(
+      `select o.*,
+              (select json_agg(json_build_object('product_id', oi.product_id, 'name', oi.name, 'artist_name', oi.artist_name,
+                      'artist_slug', oi.artist_slug, 'unit_price', oi.unit_price, 'quantity', oi.quantity) order by oi.id)
+                 from order_items oi where oi.order_id = o.id and ($1::text is null or oi.artist_slug = $1)) items,
+              (select json_agg(json_build_object('status', e.status, 'note', e.note, 'editor', u.name, 'created_at', e.created_at) order by e.id)
+                 from order_events e left join admin_users u on u.id = e.user_id where e.order_id = o.id) events
+       from orders o
+       where ($1::text is null or exists (select 1 from order_items oi where oi.order_id = o.id and oi.artist_slug = $1))
+         and ($2::text is null or o.status = $2)
+       order by o.created_at desc limit 200`,
+      [mine, status],
+    )
+    return c.json(
+      rows.map((o) => {
+        const showContact = !mine || o.status === 'paid'
+        const items = o.items ?? []
+        return {
+          id: o.id, number: o.number, status: o.status, paymentMethod: o.payment_method, createdAt: o.created_at,
+          items,
+          itemsTotal: items.reduce((s, i) => s + i.unit_price * i.quantity, 0),
+          shippingMode: o.shipping_mode, city: o.city, province: o.province,
+          // Money and history: team only.
+          ...(mine ? {} : { subtotal: o.subtotal, discountType: o.discount_type, discountAmount: o.discount_amount, coupon: o.coupon_code, shippingCost: o.shipping_cost, total: o.total, events: o.events ?? [] }),
+          buyer: showContact
+            ? { name: o.name, email: o.email, phone: o.phone, address: o.address, postalCode: o.postal_code, notes: o.notes }
+            : null,
+        }
+      }),
+    )
+  })
+
+  app.post('/orders/:id/status', requireTeam, async (c) => {
+    const body = await c.req.json<{ status?: string; note?: string }>().catch(() => ({}) as { status?: string; note?: string })
+    const id = Number(c.req.param('id'))
+    const next = body.status
+    if (next !== 'paid' && next !== 'cancelled') return c.json({ error: 'Estado no válido.' }, 400)
+    const order = (await db.query<{ status: OrderStatus; payment_method: string }>('select status, payment_method from orders where id = $1', [id])).rows[0]
+    if (!order) return c.json({ error: 'No encontramos ese pedido.' }, 404)
+    if (order.status === 'cancelled') return c.json({ error: 'Este pedido ya está cancelado.' }, 409)
+    if (next === 'paid' && order.status !== 'awaiting_transfer') {
+      return c.json({ error: 'Solo se marcan a mano las transferencias. Los pagos de Mercado Pago se confirman solos.' }, 409)
+    }
+    const note = (body.note ?? '').trim().slice(0, 300) || (next === 'paid' ? 'Transferencia recibida' : 'Pedido cancelado')
+    await db.transaction((tx) => setStatus(tx, id, next, c.get('admin').id, note))
+    return c.json({ id, status: next })
   })
 
   /* ── History (artists see changes to their own store) ───────── */
