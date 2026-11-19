@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { highlight, search, artistIndex, type ArtistHit } from '../lib/search'
 import type { Product } from '../lib/products'
 import { Avatar } from './Avatar'
+import { ProductImage } from './ProductImage'
 
 const SUGGESTIONS = ['Cerámica', 'Joyería', 'Velas', 'Hogar', 'Taza', 'Espejo']
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -235,7 +236,7 @@ export function SearchBox({
                     const o: Option = { kind: 'product', product: p }
                     return (
                       <div key={p.id} {...optionProps(o)}>
-                        <img src={p.images[0]} alt="" loading="lazy" className="h-12 w-10 shrink-0 rounded-lg object-cover" />
+                        <ProductImage name={p.name} src={p.images[0]} media={p.media?.[0]} sizes="40px" alt="" loading="lazy" className="h-12 w-10 shrink-0 rounded-lg object-cover" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold">
                             <Marked text={p.name} query={query} />

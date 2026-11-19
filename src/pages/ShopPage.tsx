@@ -8,6 +8,8 @@ import { ProductOverlay } from '../components/ProductOverlay'
 import { SearchBox } from '../components/SearchBox'
 import { Chip } from '../components/Chip'
 import { useReducedMotion } from '../hooks/useMedia'
+import { ProductImage } from '../components/ProductImage'
+import type { Product } from '../lib/products'
 import { BRAND, CONCEPT } from '../lib/concept'
 
 const ease = [0.22, 1, 0.36, 1] as const
@@ -20,13 +22,16 @@ const FLOATERS = [
   { className: 'right-[10%] bottom-[4%] w-[13vw] max-w-[190px] -rotate-[4deg]', speed: -200 },
 ]
 
-function Floater({ src, className, progress, speed, index }: { src: string; className: string; progress: MotionValue<number>; speed: number; index: number }) {
+function Floater({ product, className, progress, speed, index }: { product: Product; className: string; progress: MotionValue<number>; speed: number; index: number }) {
   const reduced = useReducedMotion()
   const y = useTransform(progress, [0, 1], [0, reduced ? 0 : speed])
   return (
     <motion.div className={`absolute ${className}`} style={{ y }}>
-      <motion.img
-        src={src}
+      <ProductImage
+        name={product.name}
+        src={product.images[0]}
+        media={product.media?.[0]}
+        sizes="(min-width: 1024px) 17vw, 0px"
         alt=""
         className="aspect-[3/4] w-full rounded-card object-cover shadow-[0_30px_60px_-25px_rgb(0_0_0/0.45)]"
         initial={{ opacity: 0, scale: 0.9 }}
@@ -59,7 +64,7 @@ function Hero() {
       >
         <div className="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden>
           {heroItems.map((p, i) => (
-            <Floater key={p.id} src={p.images[0]} index={i} progress={scrollYProgress} {...FLOATERS[i]} />
+            <Floater key={p.id} product={p} index={i} progress={scrollYProgress} {...FLOATERS[i]} />
           ))}
         </div>
 

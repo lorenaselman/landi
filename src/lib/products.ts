@@ -1,6 +1,7 @@
 import raw from '../data/products.json'
 import conceptImages from '../data/concept-images.json'
 import { CONCEPT, DEMO_HREF } from './concept'
+import type { Media } from './images'
 
 export const TODO = 'TODO: confirm with artist'
 export const LIVE_SITE = CONCEPT ? DEMO_HREF : 'https://landiamano.com'
@@ -31,6 +32,8 @@ export type Product = {
   /** Natural width / height of the first image */
   ratio: number
   artist: Artist
+  /** One entry per photo, same order as `images` (from the image API import). */
+  media?: Media[]
 }
 
 const localImages = conceptImages as Record<string, string>

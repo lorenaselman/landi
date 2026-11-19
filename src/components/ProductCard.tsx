@@ -83,9 +83,10 @@ export function ProductCard({
                 name={product.name}
                 layout
                 src={cover}
+                media={product.media?.[0]}
+                sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, (max-width: 1399px) 25vw, 20vw"
                 alt={product.name}
                 loading="lazy"
-                decoding="async"
                 draggable={false}
                 className="h-full w-full object-cover"
               />

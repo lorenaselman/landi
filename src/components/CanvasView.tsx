@@ -92,7 +92,7 @@ export function CanvasView({ items, search }: { items: Product[]; search: string
                   aria-label={`${p.name}, por ${p.artist.name}`}
                 >
                   <div className="overflow-hidden rounded-xl bg-line/60 shadow-sm transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:shadow-xl" style={{ aspectRatio: cropFor(p.id) }}>
-                    <ProductImage name={p.name} src={p.images[0]} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <ProductImage name={p.name} src={p.images[0]} media={p.media?.[0]} sizes="230px" alt="" loading="lazy" draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   </div>
                   <p className="mt-2 truncate text-xs text-muted opacity-0 transition-opacity group-hover:opacity-100">
                     {p.name} · {p.artist.name}

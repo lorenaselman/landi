@@ -11,6 +11,28 @@ pnpm build      # build de producción en dist/
 pnpm lint
 ```
 
+## Backend (fase 1: cargador de imágenes)
+
+API en Node + TypeScript (Hono) con base de datos **PostgreSQL**. En local corre con PGlite (Postgres en WebAssembly, sin instalar nada) en `server/data/`; el SQL de `server/migrations/` funciona igual en Supabase o cualquier Postgres.
+
+```bash
+pnpm db:import     # trae el catálogo de landiamano.com, guarda cada foto original y actualiza src/data/products.json
+pnpm images:warm   # genera todas las versiones WebP (160, 320, 640, 1024, 1600 px)
+pnpm dev           # sitio (5173) + API (8787); Vite reenvía /api a la API
+pnpm test          # pruebas del pipeline, la API y el importador
+pnpm build && pnpm start   # producción: la API también sirve el sitio compilado
+```
+
+| Endpoint | Qué hace |
+|---|---|
+| `GET /api/images/:id?w=640` | Foto en WebP del tamaño pedido (se redondea al tamaño generado más cercano). Caché permanente. |
+| `GET /api/health` | Cantidad de productos y estado de las fotos. |
+
+- Tablas: `artists`, `products`, `product_images` (origen, tamaño, color dominante, vista previa borrosa) e `image_variants` (cada WebP generado).
+- Cada foto original se descarga una sola vez y queda en `server/storage/`; si Supabase está lento o caído, el sitio sigue sirviendo las fotos guardadas.
+- El importador nunca pisa lo que cargamos a mano (`inspiration`, `instagram`) y borra fotos que ya no están en el sitio.
+- En el navegador, `ProductImage` muestra el color y la vista previa al instante, elige el tamaño con `srcset`, reintenta dos veces, luego prueba la foto original y recién después muestra el recuadro con el nombre.
+
 ## Stack
 
 Vite + React 19 + TypeScript · Tailwind CSS 3 (tokens en `src/index.css`) · Framer Motion · Lenis (scroll con inercia) · React Router.

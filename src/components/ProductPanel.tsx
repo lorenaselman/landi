@@ -141,6 +141,8 @@ export function ProductPanel({
                 key={images[index]}
                 layout
                 src={images[index]}
+                media={product.media?.[index]}
+                sizes="(min-width: 1024px) 58vw, 100vw"
                 alt={`${product.name}, foto ${index + 1} de ${images.length}`}
                 draggable={false}
                 custom={direction}

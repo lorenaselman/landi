@@ -19,6 +19,8 @@ export default defineConfig(({ mode }) =>
       }
     : {
         plugins: [react()],
+        // The API (server/index.ts) runs on 8787; Vite forwards /api to it in development.
+        server: { proxy: { '/api': 'http://localhost:8787' } },
         build: {
           rollupOptions: {
             output: {
