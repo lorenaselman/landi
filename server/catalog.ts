@@ -5,7 +5,17 @@ import type { DB } from './db'
 import { fetchWithRetry, mapLimit } from './http'
 import { listProducts } from './queries'
 
-export type ScrapedArtist = { slug: string; name: string; bio: string; imageUrl: string; storeUrl: string }
+export type ScrapedArtist = {
+  slug: string
+  name: string
+  bio: string
+  imageUrl: string
+  storeUrl: string
+  brand?: string
+  category?: string
+  techniques?: string
+  joinedLabel?: string
+}
 export type ScrapedProduct = {
   id: string
   name: string
@@ -46,6 +56,34 @@ function jsonLd(doc: HTMLElement, type: string): Record<string, unknown> | undef
     } catch {
       /* ignore malformed blocks */
     }
+  }
+}
+
+// Top-level paths on the live site that are not creator profiles.
+const RESERVED = new Set(['shop', 'carrito', 'auth', 'creadores', 'quiero-vender', 'mayorista', 'privacidad', 'terminos'])
+
+/**
+ * The profile header of a live creator page: name (h1), brand, category, bio,
+ * "Técnicas: …" and "Creadora en Landi desde …". Missing lines stay empty.
+ */
+export function readProfile(doc: HTMLElement) {
+  const section = doc.querySelector('main section') ?? doc.querySelector('main')
+  const lines = (section?.querySelectorAll('p') ?? []).map((p) => p.text.trim()).filter(Boolean)
+  const techniquesLine = lines.find((l) => /^t[ée]cnicas:/i.test(l))
+  const joinedLabel = squash(lines.find((l) => /en landi desde/i.test(l)) ?? '')
+  const rest = lines.filter((l) => l !== techniquesLine && squash(l) !== joinedLabel)
+  // In order: brand, category, bio. The bio is the longest one (some profiles have none).
+  const bio = rest.length > 2 ? [...rest].sort((a, b) => b.length - a.length)[0] : ''
+  const [brand = '', category = ''] = rest.filter((l) => l !== bio)
+  return {
+    name: section?.querySelector('h1')?.text.trim(),
+    fields: {
+      bio: bio.replace(/\n{3,}/g, '\n\n'),
+      brand: squash(brand),
+      category: squash(category),
+      techniques: squash((techniquesLine ?? '').replace(/^t[ée]cnicas:/i, '')),
+      joinedLabel,
+    },
   }
 }
 
@@ -111,23 +149,26 @@ export async function scrapeCatalog(site: string, log: (msg: string) => void = (
     }
   })
 
-  const storeSlugs = [...new Set(products.map((p) => p.artistSlug).filter(Boolean))]
-  const artists = await mapLimit(storeSlugs, 4, async (slug): Promise<ScrapedArtist> => {
-    const doc = await getHtml(`${site}/${slug}`)
-    const ld = jsonLd(doc, 'ProfilePage') as { mainEntity?: { name?: string; image?: string } } | undefined
-    const bio = doc
-      .querySelectorAll('main p')
-      .map((p) => p.text.trim())
-      .sort((a, b) => b.length - a.length)[0]
-    const fallbackName = products.find((p) => p.artistSlug === slug)?.artistName ?? slug
-    return {
-      slug,
-      name: squash(ld?.mainEntity?.name ?? fallbackName),
-      bio: bio ?? '',
-      imageUrl: abs(ld?.mainEntity?.image ?? ''),
-      storeUrl: `${site}/${slug}`,
+  // Every creator listed in /creadores, plus any creator with pieces in the shop.
+  const listed = await getHtml(`${site}/creadores`)
+    .then((doc) => doc.querySelectorAll('main a[href^="/"]').map((a) => a.getAttribute('href')!.split(/[?#]/)[0].slice(1)))
+    .catch(() => [] as string[])
+  const storeSlugs = [...new Set([...listed.filter((s) => /^[a-z0-9-]+$/.test(s) && !RESERVED.has(s)), ...products.map((p) => p.artistSlug)].filter(Boolean))]
+  const artists = await mapLimit(storeSlugs, 4, async (slug): Promise<ScrapedArtist | null> => {
+    let doc: HTMLElement
+    try {
+      doc = await getHtml(`${site}/${slug}`)
+    } catch (err) {
+      if (products.some((p) => p.artistSlug === slug)) throw err
+      return null // listed link that is not a profile
     }
-  })
+    const ld = jsonLd(doc, 'ProfilePage') as { mainEntity?: { name?: string; image?: string } } | undefined
+    const fallbackName = products.find((p) => p.artistSlug === slug)?.artistName ?? ''
+    const profile = readProfile(doc)
+    const name = squash(ld?.mainEntity?.name ?? profile.name ?? fallbackName)
+    if (!name) return null
+    return { slug, name, imageUrl: abs(ld?.mainEntity?.image ?? ''), storeUrl: `${site}/${slug}`, ...profile.fields }
+  }).then((list) => list.filter((a): a is ScrapedArtist => a !== null))
   log(`${artists.length} artistas`)
   return { artists, products }
 }
@@ -161,13 +202,18 @@ export async function saveCatalog(db: DB, { artists, products }: Catalog): Promi
   await db.transaction(async (tx) => {
     for (const a of artists) {
       await tx.query(
-        `insert into artists (slug, name, bio, image_url, store_url) values ($1, $2, $3, $4, $5)
+        `insert into artists (slug, name, bio, image_url, store_url, brand, category, techniques, joined_label, active)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, true)
          on conflict (slug) do update set name = excluded.name,
            bio = coalesce(nullif(excluded.bio, ''), artists.bio),
-           image_url = excluded.image_url, store_url = excluded.store_url, updated_at = now()`,
-        [a.slug, a.name, a.bio, a.imageUrl, a.storeUrl],
+           image_url = excluded.image_url, store_url = excluded.store_url,
+           brand = excluded.brand, category = excluded.category, techniques = excluded.techniques,
+           joined_label = excluded.joined_label, active = true, updated_at = now()`,
+        [a.slug, a.name, a.bio, a.imageUrl, a.storeUrl, a.brand ?? '', a.category ?? '', a.techniques ?? '', a.joinedLabel ?? ''],
       )
     }
+    // Creators that left the live site stay in the database (orders and reviews point to them) but are hidden.
+    await tx.query('update artists set active = false where not (slug = any($1::text[]))', [artists.map((a) => a.slug)])
     for (const p of products) {
       await tx.query(
         `insert into products (id, name, price_label, price_ars, category, tags, status, description, url, artist_slug, position)

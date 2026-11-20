@@ -1,8 +1,10 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
 import { isTodo, whatsappLink, type Product } from '../lib/products'
 import { Button, ButtonLink } from './Button'
 import { canBuy, cart, flyToCart } from '../lib/cart'
+import { artistSlug } from '../lib/creators'
 import { Avatar } from './Avatar'
 import { ProductImage } from './ProductImage'
 import { CONCEPT } from '../lib/concept'
@@ -300,10 +302,11 @@ export function ProductPanel({
                       @{ig}
                     </a>
                   )}
-                  {product.artist.store && (
-                    <a href={product.artist.store} className="text-muted underline-offset-4 hover:text-ink hover:underline">
-                      Ver su tienda
-                    </a>
+                  {!CONCEPT && artistSlug(product) && (
+                    <Link to={`/creadores/${artistSlug(product)}`} className="group inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline">
+                      Ver su perfil
+                      <span className="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden>→</span>
+                    </Link>
                   )}
                 </div>
               </section>,

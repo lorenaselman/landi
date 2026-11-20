@@ -15,20 +15,20 @@ export type ApiProduct = {
   inspiration: string
   url: string
   ratio: number
-  artist: { name: string; bio: string; image: string; store: string; instagram: string }
+  artist: { slug: string; name: string; bio: string; image: string; store: string; instagram: string }
   media: { id: string; width: number | null; height: number | null; color: string | null; blur: string | null }[]
 }
 
 type Row = {
   id: string; name: string; price_label: string; category: string; tags: string[]; status: string
   description: string; inspiration: string; url: string
-  a_name: string; a_bio: string; a_image: string; a_store: string; a_instagram: string
+  a_slug: string; a_name: string; a_bio: string; a_image: string; a_store: string; a_instagram: string
   media: { id: string; source_url: string; width: number | null; height: number | null; color: string | null; blur: string | null }[] | null
 }
 
 const COLS = `
   p.id, p.name, p.price_label, p.category, p.tags, p.status, p.description, p.inspiration, p.url,
-         a.name a_name, coalesce(nullif(a.bio_override, ''), a.bio) a_bio, a.image_url a_image, a.store_url a_store, a.instagram a_instagram,
+         a.slug a_slug, a.name a_name, coalesce(nullif(a.bio_override, ''), a.bio) a_bio, a.image_url a_image, a.store_url a_store, a.instagram a_instagram,
          (select json_agg(json_build_object('id', i.id, 'source_url', i.source_url, 'width', i.width, 'height', i.height,
                  'color', i.dominant_color, 'blur', i.blur_data_url) order by i.position)
             from product_images i where i.product_id = p.id) media`
@@ -49,7 +49,7 @@ function toApi(r: Row): ApiProduct {
     inspiration: r.inspiration || TODO,
     url: r.url,
     ratio: first?.width && first.height ? Math.round((first.width / first.height) * 1000) / 1000 : 0.8,
-    artist: { name: r.a_name, bio: r.a_bio || TODO, image: r.a_image, store: r.a_store, instagram: r.a_instagram || TODO },
+    artist: { slug: r.a_slug, name: r.a_name, bio: r.a_bio || TODO, image: r.a_image, store: r.a_store, instagram: r.a_instagram || TODO },
     media: media.map(({ id, width, height, color, blur }) => ({ id, width, height, color, blur })),
   }
 }
@@ -155,4 +155,78 @@ function levenshtein(a: string, b: string) {
     }
   }
   return d[b.length]
+}
+
+/** A creator as shown in /creadores and on her profile (same fields as the live site). */
+export type ApiCreator = {
+  slug: string
+  name: string
+  brand: string
+  category: string
+  bio: string
+  techniques: string
+  joinedLabel: string
+  image: string
+  instagram: string
+  pieces: number
+  reviews: { count: number; average: number }
+}
+
+type CreatorRow = {
+  slug: string; name: string; brand: string; category: string; bio: string; techniques: string; joined_label: string
+  image: string; instagram: string; pieces: number; review_count: number; review_avg: number | null
+}
+
+const CREATOR_SELECT = `
+  select a.slug, a.name,
+         coalesce(nullif(a.brand_override, ''), a.brand) brand, a.category,
+         coalesce(nullif(a.bio_override, ''), a.bio) bio,
+         coalesce(nullif(a.techniques_override, ''), a.techniques) techniques,
+         a.joined_label, a.image_url image, a.instagram,
+         (select count(*)::int from products p where p.artist_slug = a.slug) pieces,
+         (select count(*)::int from reviews r where r.artist_slug = a.slug and r.status = 'approved') review_count,
+         (select avg(rating)::float from reviews r where r.artist_slug = a.slug and r.status = 'approved') review_avg
+  from artists a`
+
+const toCreator = (r: CreatorRow): ApiCreator => ({
+  slug: r.slug,
+  name: r.name,
+  brand: r.brand,
+  category: r.category,
+  bio: r.bio,
+  techniques: r.techniques,
+  joinedLabel: r.joined_label,
+  image: r.image,
+  instagram: r.instagram,
+  pieces: r.pieces,
+  reviews: { count: r.review_count, average: r.review_avg ? Math.round(r.review_avg * 10) / 10 : 0 },
+})
+
+/** Every active creator, those with pieces first, then by name. */
+export async function listCreators(db: DB) {
+  const { rows } = await db.query<CreatorRow>(`${CREATOR_SELECT} where a.active order by (select count(*) from products p where p.artist_slug = a.slug) = 0, a.name`)
+  return rows.map(toCreator)
+}
+
+/** One creator's profile: her fields, pieces in shop order, approved reviews and the 1–5 star breakdown. */
+export async function getCreator(db: DB, slug: string) {
+  const row = (await db.query<CreatorRow>(`${CREATOR_SELECT} where a.slug = $1 and a.active`, [slug])).rows[0]
+  if (!row) return null
+  const { rows: productRows } = await db.query<Row>(`${SELECT} where p.artist_slug = $1 order by p.position`, [slug])
+  const { rows: reviews } = await db.query<{ id: number; rating: number; body: string; author: string; created_at: Date }>(
+    `select id, rating, body, author, created_at from reviews
+     where artist_slug = $1 and status = 'approved' order by created_at desc limit 50`,
+    [slug],
+  )
+  const { rows: stars } = await db.query<{ rating: number; n: number }>(
+    `select rating, count(*)::int n from reviews where artist_slug = $1 and status = 'approved' group by rating`,
+    [slug],
+  )
+  const breakdown = [5, 4, 3, 2, 1].map((rating) => ({ rating, count: stars.find((s) => s.rating === rating)?.n ?? 0 }))
+  return {
+    ...toCreator(row),
+    products: productRows.map(toApi),
+    reviewList: reviews.map((r) => ({ id: r.id, rating: r.rating, body: r.body, author: r.author, createdAt: r.created_at })),
+    breakdown,
+  }
 }

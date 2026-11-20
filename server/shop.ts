@@ -3,6 +3,7 @@ import { config } from './config'
 import type { DB } from './db'
 import { mercadoPagoEnabled, validWebhookSignature } from './mercadopago'
 import { applyMercadoPagoPayment, CheckoutError, createOrder, orderRateLimited, publicOrder, quoteCart, type OrderInput } from './orders'
+import { createReview, ReviewError } from './reviews'
 import { CORDOBA_SHIPPING, TRANSFER_DISCOUNT } from '../src/lib/pricing'
 
 /** Cart, checkout and order pages. */
@@ -45,6 +46,17 @@ export function shopRoutes(db: DB) {
     if (paymentId) await applyMercadoPagoPayment(db, paymentId).catch(() => null)
     const order = await publicOrder(db, c.req.param('token'))
     return order ? c.json(order, 200, noStore) : c.json({ error: 'No encontramos ese pedido.' }, 404, noStore)
+  })
+
+  // A review from the order page (paid orders only).
+  app.post('/orders/:token/reviews', async (c) => {
+    const body = await c.req.json().catch(() => ({}))
+    try {
+      return c.json(await createReview(db, c.req.param('token'), body), 201, noStore)
+    } catch (err) {
+      if (err instanceof ReviewError) return c.json({ error: err.message, fields: err.fields }, err.status, noStore)
+      throw err
+    }
   })
 
   // Mercado Pago notifications. Always answer 200 so they don't retry forever; we verify with their API.

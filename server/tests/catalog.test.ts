@@ -26,7 +26,7 @@ describe('scrapeCatalog', () => {
       '/shop': '<main><a href="/shop/vela-tierra">x</a><a href="/shop/vela-tierra?ref=1">y</a></main>',
       '/shop/vela-tierra': productPage('Vela  Tierra Madre'),
       '/mabel': `<script type="application/ld+json">${JSON.stringify({ '@type': 'ProfilePage', mainEntity: { name: 'Mabel', image: '/img/mabel.jpg' } })}</script>
-        <main><p>Corto.</p><p>Empecé hace 3 años, como un pasatiempo.</p></main>`,
+        <main><section><h1>Mabel</h1><p>Amaika Velas</p><p>Velas</p><p>Empecé hace 3 años, como un pasatiempo.</p><p>Creadora en Landi desde Septiembre 2026</p></section></main>`,
     })
     cleanup.push(o.close)
     const { products, artists } = await scrapeCatalog(o.url)
@@ -45,7 +45,10 @@ describe('scrapeCatalog', () => {
     })
     // Relative URLs become absolute; the same photo with a different signature is kept once.
     expect(products[0].images).toEqual([`${o.url}/img/a.webp`, 'https://cdn.example/b.jpg?token=1'])
-    expect(artists).toEqual([{ slug: 'mabel', name: 'Mabel', bio: 'Empecé hace 3 años, como un pasatiempo.', imageUrl: `${o.url}/img/mabel.jpg`, storeUrl: `${o.url}/mabel` }])
+    expect(artists).toEqual([{
+      slug: 'mabel', name: 'Mabel', bio: 'Empecé hace 3 años, como un pasatiempo.', imageUrl: `${o.url}/img/mabel.jpg`, storeUrl: `${o.url}/mabel`,
+      brand: 'Amaika Velas', category: 'Velas', techniques: '', joinedLabel: 'Creadora en Landi desde Septiembre 2026',
+    }])
   })
 })
 

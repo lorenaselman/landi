@@ -4,7 +4,7 @@ import type { DB } from './db'
 import { getVariant, ImageNotFound, OriginUnavailable } from './images'
 import { adminRoutes } from './admin'
 import { shopRoutes } from './shop'
-import { getProduct, listArtists, listCategories, listProducts, search } from './queries'
+import { getCreator, getProduct, listArtists, listCategories, listCreators, listProducts, search } from './queries'
 
 export function createApp(db: DB, storage?: string) {
   const app = new Hono()
@@ -26,6 +26,11 @@ export function createApp(db: DB, storage?: string) {
     return product ? c.json(product, 200, catalogCache) : c.json({ error: 'No encontramos esa pieza.' }, 404)
   })
   app.get('/api/artists', async (c) => c.json(await listArtists(db), 200, catalogCache))
+  app.get('/api/creators', async (c) => c.json(await listCreators(db), 200, catalogCache))
+  app.get('/api/creators/:slug', async (c) => {
+    const creator = await getCreator(db, c.req.param('slug'))
+    return creator ? c.json(creator, 200, catalogCache) : c.json({ error: 'No encontramos ese perfil.' }, 404)
+  })
   app.get('/api/categories', async (c) => c.json(await listCategories(db), 200, catalogCache))
   app.get('/api/search', async (c) => {
     const q = (c.req.query('q') ?? '').slice(0, 80)

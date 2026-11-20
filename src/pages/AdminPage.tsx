@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Stars } from '../components/Stars'
 import { Avatar } from '../components/Avatar'
 import { Button } from '../components/Button'
 import { Logo } from '../components/Logo'
@@ -33,11 +34,12 @@ async function api<T>(path: string, init?: { method?: string; body?: unknown }):
 type Account = { id: number; email: string; name: string; role: 'admin' | 'artist'; artistSlug: string | null; artistName?: string | null }
 type Overview = {
   products: number; missing_inspiration: number; artists: number; missing_instagram: number
-  images_failed: number; artists_without_access: number; orders_attention: number
+  images_failed: number; artists_without_access: number; orders_attention: number; reviews_pending: number
 }
 type AdminProduct = { id: string; name: string; inspiration: string; artist: string; url: string; cover: { id: string; color: string | null; blur: string | null } | null }
 type AdminArtist = {
   slug: string; name: string; instagram: string; image: string; store: string; bio: string; imported_bio: string
+  brand: string; imported_brand: string; techniques: string; imported_techniques: string; category: string; joined_label: string
   pieces: number; missing_inspiration: number
   accounts: { email: string; name: string; last_login_at: string | null }[] | null
   invite_expires_at: string | null
@@ -47,6 +49,8 @@ type Change = { id: number; entity: 'product' | 'artist'; field: string; old_val
 
 const INSPIRATION_MAX = 1200
 const BIO_MAX = 2000
+const BRAND_MAX = 60
+const TECHNIQUES_MAX = 300
 const fmtDate = (s: string) => new Date(s).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 const fmtDay = (s: string) => new Date(s).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' })
 
@@ -210,15 +214,15 @@ function AcceptInvite({ token, onDone }: { token: string; onDone: (a: Account) =
 
 /* ───────────────────────── Dashboard ───────────────────────── */
 
-type Tab = 'inspiraciones' | 'artistas' | 'pedidos' | 'fotos' | 'historial'
+type Tab = 'inspiraciones' | 'artistas' | 'pedidos' | 'resenas' | 'fotos' | 'historial'
 const TAB_LABEL: Record<'admin' | 'artist', Record<Tab, string>> = {
-  admin: { inspiraciones: 'Inspiraciones', artistas: 'Artistas', pedidos: 'Pedidos', fotos: 'Fotos', historial: 'Historial' },
-  artist: { inspiraciones: 'Mis piezas', artistas: 'Mi perfil', pedidos: 'Mis ventas', fotos: 'Fotos', historial: 'Historial' },
+  admin: { inspiraciones: 'Inspiraciones', artistas: 'Artistas', pedidos: 'Pedidos', resenas: 'Reseñas', fotos: 'Fotos', historial: 'Historial' },
+  artist: { inspiraciones: 'Mis piezas', artistas: 'Mi perfil', pedidos: 'Mis ventas', resenas: 'Mis reseñas', fotos: 'Fotos', historial: 'Historial' },
 }
 
 function Dashboard({ account, onSignedOut }: { account: Account; onSignedOut: () => void }) {
   const isArtist = account.role === 'artist'
-  const tabs: Tab[] = isArtist ? ['inspiraciones', 'artistas', 'pedidos', 'historial'] : ['inspiraciones', 'artistas', 'pedidos', 'fotos', 'historial']
+  const tabs: Tab[] = isArtist ? ['inspiraciones', 'artistas', 'pedidos', 'resenas', 'historial'] : ['inspiraciones', 'artistas', 'pedidos', 'resenas', 'fotos', 'historial']
   const [tab, setTab] = useState<Tab>('inspiraciones')
   const [overview, setOverview] = useState<Overview | null>(null)
   const [toast, setToast] = useState('')
@@ -254,6 +258,7 @@ function Dashboard({ account, onSignedOut }: { account: Account; onSignedOut: ()
           { tab: 'artistas', label: 'Artistas sin Instagram', value: `${overview.missing_instagram} de ${overview.artists}`, done: overview.missing_instagram === 0, doneLabel: 'Completo' },
           { tab: 'artistas', label: 'Artistas sin acceso', value: `${overview.artists_without_access} de ${overview.artists}`, done: overview.artists_without_access === 0, doneLabel: 'Todas' },
           { tab: 'pedidos', label: 'Transferencias por confirmar', value: String(overview.orders_attention), done: overview.orders_attention === 0, doneLabel: 'Ninguna' },
+          { tab: 'resenas', label: 'Reseñas por revisar', value: String(overview.reviews_pending), done: overview.reviews_pending === 0, doneLabel: 'Ninguna' },
           { tab: 'fotos', label: 'Fotos con error', value: String(overview.images_failed), done: overview.images_failed === 0, doneLabel: 'Ninguna' },
         ]
 
@@ -262,7 +267,7 @@ function Dashboard({ account, onSignedOut }: { account: Account; onSignedOut: ()
       <p className="eyebrow">Hola, {account.name}</p>
       <h1 className="mt-2 text-4xl font-light md:text-5xl">{isArtist ? `Tu tienda: ${account.artistName ?? ''}` : 'Qué falta completar'}</h1>
 
-      <div className={`mt-8 grid gap-3 ${isArtist ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-5'}`}>
+      <div className={`mt-8 grid gap-3 ${isArtist ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6'}`}>
         {tiles.map((t) => (
           <button
             key={t.label}
@@ -297,6 +302,7 @@ function Dashboard({ account, onSignedOut }: { account: Account; onSignedOut: ()
         {tab === 'inspiraciones' && <Inspirations isArtist={isArtist} onSaved={() => notify('Inspiración guardada')} onError={guard} />}
         {tab === 'artistas' && <Artists isArtist={isArtist} notify={notify} onError={guard} />}
         {tab === 'pedidos' && <Orders isArtist={isArtist} notify={notify} onError={guard} />}
+        {tab === 'resenas' && <Reviews isArtist={isArtist} notify={notify} onError={guard} />}
         {tab === 'fotos' && !isArtist && <Photos onFixed={() => notify('Foto recuperada')} onError={guard} />}
         {tab === 'historial' && <History onError={guard} />}
       </section>
@@ -442,28 +448,31 @@ function ArtistCard({ artist, isArtist, notify, onError, onAccessChanged }: {
 }) {
   const [instagram, setInstagram] = useState(artist.instagram)
   const [savedIg, setSavedIg] = useState(artist.instagram)
-  // The panel bio starts from the imported one until someone writes their own.
-  const startBio = artist.bio || artist.imported_bio
-  const [bio, setBio] = useState(startBio)
-  const [savedBio, setSavedBio] = useState(startBio)
+  // Text fields start from the imported value until someone writes their own.
+  const start = { bio: artist.bio || artist.imported_bio, brand: artist.brand || artist.imported_brand, techniques: artist.techniques || artist.imported_techniques }
+  type TextKey = keyof typeof start
+  const [text, setText] = useState(start)
+  const [saved, setSaved] = useState(start)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const igDirty = instagram.trim().replace(/^@/, '').toLowerCase() !== savedIg
-  const bioDirty = bio.trim() !== savedBio.trim()
+  const dirty = (Object.keys(start) as TextKey[]).filter((k) => text[k].trim() !== saved[k].trim())
+  const set = (k: TextKey) => (e: { target: { value: string } }) => setText((t) => ({ ...t, [k]: e.target.value }))
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
     setBusy(true)
     setError('')
     try {
-      const body: { instagram?: string; bio?: string } = {}
+      const body: Record<string, string> = {}
       if (igDirty) body.instagram = instagram
-      if (bioDirty) body.bio = bio
-      const r = await api<{ instagram: string; bio: string }>(`/artists/${artist.slug}`, { method: 'PATCH', body })
+      for (const k of dirty) body[k] = text[k]
+      const r = await api<{ instagram: string } & Record<TextKey, string>>(`/artists/${artist.slug}`, { method: 'PATCH', body })
       setSavedIg(r.instagram)
       setInstagram(r.instagram)
-      setSavedBio(r.bio || startBio)
-      setBio(r.bio || startBio)
+      const next = { bio: r.bio || start.bio, brand: r.brand || start.brand, techniques: r.techniques || start.techniques }
+      setSaved(next)
+      setText(next)
       notify(isArtist ? 'Perfil guardado' : `Perfil de ${artist.name} guardado`)
     } catch (err) {
       setError(onError(err))
@@ -480,8 +489,12 @@ function ArtistCard({ artist, isArtist, notify, onError, onAccessChanged }: {
           <p className="font-semibold">{artist.name}</p>
           <p className="text-xs text-muted">
             {artist.pieces} piezas{artist.missing_inspiration ? ` · ${artist.missing_inspiration} sin inspiración` : ''}
+            {artist.category ? ` · ${artist.category}` : ''}
           </p>
         </div>
+        <a href={`/creadores/${artist.slug}`} target="_blank" rel="noopener noreferrer" className="ml-auto shrink-0 text-xs font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">
+          Ver perfil público ↗
+        </a>
       </div>
 
       <form onSubmit={save} className="mt-4">
@@ -500,19 +513,33 @@ function ArtistCard({ artist, isArtist, notify, onError, onAccessChanged }: {
           )}
         </p>
 
+        <label htmlFor={`brand-${artist.slug}`} className="mt-4 block text-sm font-semibold">Nombre de la marca</label>
+        <input id={`brand-${artist.slug}`} value={text.brand} maxLength={BRAND_MAX} onChange={set('brand')} placeholder="Ej.: Espejos de Mosaicos" className="field mt-1.5" />
+
         <label htmlFor={`bio-${artist.slug}`} className="mt-4 block text-sm font-semibold">Sobre {isArtist ? 'vos' : 'la artista'}</label>
         <textarea
           id={`bio-${artist.slug}`}
-          value={bio}
+          value={text.bio}
           maxLength={BIO_MAX}
           rows={isArtist ? 7 : 4}
-          onChange={(e) => setBio(e.target.value)}
+          onChange={set('bio')}
           placeholder="Tu historia, tu taller, cómo trabajás."
           className="field mt-1.5 resize-y leading-relaxed"
         />
+        <span className="mt-1 block text-right text-xs tabular-nums text-muted">{text.bio.length}/{BIO_MAX}</span>
+
+        <label htmlFor={`tec-${artist.slug}`} className="block text-sm font-semibold">Técnicas</label>
+        <textarea
+          id={`tec-${artist.slug}`}
+          value={text.techniques}
+          maxLength={TECHNIQUES_MAX}
+          rows={2}
+          onChange={set('techniques')}
+          placeholder="Materiales y técnicas con las que trabajás."
+          className="field mt-1.5 resize-y leading-relaxed"
+        />
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={(!igDirty && !bioDirty) || busy} className="min-h-10 px-5 text-sm">{busy ? 'Guardando…' : 'Guardar'}</Button>
-          <span className="text-xs tabular-nums text-muted">{bio.length}/{BIO_MAX}</span>
+          <Button type="submit" disabled={(!igDirty && !dirty.length) || busy} className="min-h-10 px-5 text-sm">{busy ? 'Guardando…' : 'Guardar'}</Button>
           {error && <span role="alert" className="text-sm text-accent">{error}</span>}
         </div>
       </form>
@@ -666,7 +693,9 @@ function History({ onError }: { onError: (e: unknown) => string }) {
   if (!rows) return <p className="text-muted">Cargando…</p>
   if (!rows.length) return <Empty>Todavía no hay cambios. Acá vas a ver cada edición: quién la hizo y cuándo.</Empty>
   const what = (c: Change) =>
-    c.entity === 'product' ? `Inspiración de ${c.label}` : c.field === 'bio' ? `Biografía de ${c.label}` : `Instagram de ${c.label}`
+    c.entity === 'product'
+      ? `Inspiración de ${c.label}`
+      : `${{ bio: 'Biografía', brand: 'Marca', techniques: 'Técnicas', instagram: 'Instagram' }[c.field] ?? c.field} de ${c.label}`
   const short = (v: string | null) => (!v ? '(vacío)' : v.length > 90 ? `${v.slice(0, 90)}…` : v)
   return (
     <ol className="grid gap-2">
@@ -682,6 +711,78 @@ function History({ onError }: { onError: (e: unknown) => string }) {
         </li>
       ))}
     </ol>
+  )
+}
+
+/* ───────────────────────── Reseñas ───────────────────────── */
+
+type AdminReview = {
+  id: number; artist_slug: string; artist_name: string; rating: number; body: string; author: string
+  status: 'pending' | 'approved' | 'rejected'; created_at: string; order_number: number; decided_at: string | null; decided_by: string | null
+}
+const REVIEW_STATUS: Record<AdminReview['status'], string> = { pending: 'Por revisar', approved: 'Publicada', rejected: 'No publicada' }
+
+/** Team: approve or reject buyer reviews. Artist: read the ones about her. */
+function Reviews({ isArtist, notify, onError }: { isArtist: boolean; notify: (msg: string) => void; onError: (e: unknown) => string }) {
+  const [rows, setRows] = useState<AdminReview[] | null>(null)
+  const [busy, setBusy] = useState<number | null>(null)
+  const load = useCallback(() => api<AdminReview[]>('/reviews').then(setRows, onError), [onError])
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const decide = async (r: AdminReview, status: 'approved' | 'rejected') => {
+    setBusy(r.id)
+    try {
+      await api(`/reviews/${r.id}/status`, { method: 'POST', body: { status } })
+      notify(status === 'approved' ? `Reseña publicada en el perfil de ${r.artist_name}` : 'Reseña no publicada')
+      await load()
+    } catch (err) {
+      notify(onError(err))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  if (!rows) return <p className="text-muted">Cargando…</p>
+  if (!rows.length) {
+    return (
+      <Empty>
+        {isArtist
+          ? 'Todavía no tenés reseñas. Quienes compran tus piezas pueden dejarte una desde la página de su pedido, una vez confirmado el pago.'
+          : 'Todavía no hay reseñas. Las dejan quienes compraron, desde la página de su pedido, una vez confirmado el pago.'}
+      </Empty>
+    )
+  }
+  return (
+    <ul className="grid gap-3">
+      {rows.map((r) => (
+        <li key={r.id} className={`glass rounded-card border p-5 ${r.status === 'pending' ? 'border-ink/40' : 'border-line'}`}>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Stars value={r.rating} className="h-4" />
+            <span className="text-sm font-semibold">{r.author}</span>
+            <span className="text-sm text-muted">
+              {isArtist ? '' : `sobre ${r.artist_name} · `}pedido #{r.order_number} · {fmtDay(r.created_at)}
+            </span>
+            <span className={`ml-auto rounded-full px-3 py-1 text-xs font-semibold ${r.status === 'pending' ? 'bg-ink text-bg' : 'bg-ink/10'}`}>{REVIEW_STATUS[r.status]}</span>
+          </div>
+          <p className={`mt-3 whitespace-pre-line leading-relaxed ${r.body ? '' : 'italic text-muted'}`}>{r.body || 'Sin comentario, solo estrellas.'}</p>
+          {!isArtist && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {r.status !== 'approved' && (
+                <Button type="button" disabled={busy === r.id} onClick={() => decide(r, 'approved')} className="min-h-10 px-5 text-sm">Publicar</Button>
+              )}
+              {r.status !== 'rejected' && (
+                <Button type="button" variant="secondary" disabled={busy === r.id} onClick={() => decide(r, 'rejected')} className="min-h-10 px-5 text-sm">
+                  {r.status === 'approved' ? 'Despublicar' : 'No publicar'}
+                </Button>
+              )}
+              {r.decided_by && <span className="text-xs text-muted">Revisada por {r.decided_by}</span>}
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }
 

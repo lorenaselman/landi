@@ -14,8 +14,9 @@ export function Header() {
   const { scrollY } = useScroll()
   const [hidden, setHidden] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  // The dashboard keeps its search bar pinned under the header, so the header stays put there.
-  const pinned = useLocation().pathname.startsWith('/explorar')
+  // Pages with a filter bar pinned under the header (Explorar, the creators index) keep the header in place.
+  const { pathname } = useLocation()
+  const pinned = pathname.startsWith('/explorar') || pathname === '/creadores'
   const { count } = useCart()
 
   useMotionValueEvent(scrollY, 'change', (y) => {
@@ -44,9 +45,9 @@ export function Header() {
             Explorar
           </NavLink>
           {!CONCEPT && (
-            <a href={`${LIVE_SITE}/creadores`} className={`${navClass({ isActive: false })} hidden sm:inline-flex`}>
-            Artistas
-          </a>
+            <NavLink to="/creadores" className={(s) => `${navClass(s)} hidden sm:inline-flex`}>
+            Creadores
+          </NavLink>
           )}
           {!CONCEPT && (
             <NavLink to="/quiero-vender" className={navClass}>

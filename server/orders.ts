@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { config } from './config'
 import type { DB } from './db'
+import { reviewableArtists } from './reviews'
 import { createPreference, fetchPayment, mercadoPagoEnabled, statusFromPayment } from './mercadopago'
 import { MAX_LINES, MAX_QUANTITY, quote, type PaymentMethod, type Quote } from '../src/lib/pricing'
 
@@ -242,5 +243,7 @@ export async function publicOrder(db: DB, token: string) {
     // Bank details only while the transfer is pending.
     transfer: order.status === 'awaiting_transfer' && hasTransferData ? t : null,
     whatsapp: config.whatsappNumber,
+    // Once paid, the buyer can review each artist in the order.
+    reviews: order.status === 'paid' ? await reviewableArtists(db, order.id) : [],
   }
 }

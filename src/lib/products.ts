@@ -8,6 +8,8 @@ export const LIVE_SITE = CONCEPT ? DEMO_HREF : 'https://landiamano.com'
 export const WHATSAPP = CONCEPT ? DEMO_HREF : 'https://wa.me/17869740412'
 
 export type Artist = {
+  /** Profile path on the live site and here (/creadores/:slug). Older snapshots don't have it. */
+  slug?: string
   name: string
   bio: string
   image: string

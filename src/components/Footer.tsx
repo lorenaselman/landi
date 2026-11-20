@@ -19,7 +19,7 @@ export function Footer() {
           <ul className="grid grid-cols-2 gap-x-10 gap-y-3 text-sm text-muted">
             <li><Link className="hover:text-ink" to="/">Tienda</Link></li>
             <li><Link className="hover:text-ink" to="/quiero-vender">Quiero vender</Link></li>
-            <li><a className="hover:text-ink" href={`${LIVE_SITE}/creadores`}>Artistas</a></li>
+            <li>{CONCEPT ? <a className="hover:text-ink" href={`${LIVE_SITE}/creadores`}>Creadores</a> : <Link className="hover:text-ink" to="/creadores">Creadores</Link>}</li>
             <li><a className="hover:text-ink" href={`${LIVE_SITE}/sobre-nosotros`}>Conocé Landi</a></li>
             <li><a className="hover:text-ink" href="https://instagram.com/landi.creators" target="_blank" rel="noopener noreferrer">Instagram</a></li>
             <li><a className="hover:text-ink" href={WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>

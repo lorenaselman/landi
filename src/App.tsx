@@ -16,6 +16,8 @@ const SellPage = import.meta.env.VITE_CONCEPT === '1' ? null : lazy(() => import
 const ExplorePage = lazy(() => import('./pages/ExplorePage'))
 const CartPage = lazy(() => import('./pages/CartPage'))
 const OrderPage = lazy(() => import('./pages/OrderPage'))
+const CreatorsPage = lazy(() => import('./pages/CreatorsPage'))
+const CreatorPage = lazy(() => import('./pages/CreatorPage'))
 // The admin panel needs the API, so the static concept build leaves it out.
 const AdminPage = import.meta.env.VITE_CONCEPT === '1' ? null : lazy(() => import('./pages/AdminPage'))
 
@@ -58,7 +60,13 @@ export default function App() {
     )
   }
   // The shop and its product overlay are one "page", so the grid stays mounted behind the panel.
-  const page = location.pathname.startsWith('/quiero-vender')
+  // A creator's profile and its piece overlay are one page; each profile is its own page.
+  const creator = location.pathname.match(/^\/creadores\/([^/]+)/)?.[1]
+  const page = creator
+    ? `creador:${creator}`
+    : location.pathname.startsWith('/creadores')
+      ? 'creadores'
+      : location.pathname.startsWith('/quiero-vender')
     ? 'vender'
     : location.pathname.startsWith('/explorar')
       ? 'explorar'
@@ -89,6 +97,9 @@ export default function App() {
                   {!CONCEPT && <Route path="/carrito" element={<CartPage />} />}
                   {!CONCEPT && <Route path="/pedido/:token" element={<OrderPage />} />}
                   <Route path="/explorar/pieza/:id" element={<ExplorePage />} />
+                  {!CONCEPT && <Route path="/creadores" element={<CreatorsPage />} />}
+                  {!CONCEPT && <Route path="/creadores/:slug" element={<CreatorPage />} />}
+                  {!CONCEPT && <Route path="/creadores/:slug/pieza/:id" element={<CreatorPage />} />}
                   {SellPage && <Route path="/quiero-vender" element={<SellPage />} />}
                   <Route path="*" element={<ShopPage />} />
                 </Routes>

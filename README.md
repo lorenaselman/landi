@@ -8,6 +8,7 @@
 | **Fase 1 — Cargador de imágenes** | commit `f334240` | PostgreSQL, importador de landiamano.com, `/api/images` con WebP y caché. |
 | **Fase 2 — Catálogo, búsqueda y panel** | commits `be3f2a3` · `a9ab292` | API del catálogo, búsqueda tolerante a errores, panel `/admin` y acceso por artista. |
 | **Carrito y pedidos** | commit `1e57b43` | Carrito, finalizar compra (transferencia y Mercado Pago), página del pedido y pestaña Pedidos en el panel. |
+| **Creadores** | ver abajo | `/creadores` y perfil de cada artista, importador desde el sitio actual, reseñas de compradores y pestaña *Reseñas* en el panel. |
 
 Prototipo independiente del rediseño de [landicreators.me](https://landicreators.me): tienda tipo Cosmos, detalle de pieza con transición compartida y una página **Quiero vender** con postulación en pasos.
 
@@ -103,6 +104,25 @@ Mismo recorrido que landiamano.com, con el diseño del rediseño:
 
 **Configuración:** copiá `.env.example` como `.env` y completá los datos de transferencia y las credenciales de **prueba** de Mercado Pago (`MP_ACCESS_TOKEN=TEST-…`). `.env` nunca se sube a GitHub. Sin credenciales, Mercado Pago aparece como *todavía no disponible*. En tu computadora el webhook no llega: el pago se confirma cuando Mercado Pago te devuelve a la página del pedido.
 
+## Creadores
+
+Misma información que [landiamano.com/creadores](https://landiamano.com/creadores) y el perfil de cada artista, con el diseño del rediseño:
+
+1. **`/creadores`**: búsqueda por nombre o marca, filtros por categoría y una tarjeta por creador (retrato, marca, categoría, bio y cantidad de piezas). Al pasar el cursor aparecen tres de sus piezas.
+2. **`/creadores/:slug`**: retrato, nombre, marca, categoría, *Nuevo* o su puntaje, Instagram y "Creadora en Landi desde…"; *Su historia* y *Técnicas*; *Sus piezas* (se abren sobre el perfil, igual que en la tienda); *Reseñas de la tienda* con barras por estrellas; *Otros creadores*.
+3. **Ver su perfil** desde "Sobre el artista" en cada pieza; *Creadores* en el menú y en el pie.
+
+**Importador:** `pnpm db:sync` ahora lee también `/creadores` y cada perfil (marca, categoría, bio, técnicas y "en Landi desde"). Entran creadores que todavía no tienen piezas. Si alguien deja de aparecer en el sitio actual, se oculta (no se borra). Lo que se edita en el panel (bio, marca, técnicas, Instagram) nunca se pisa.
+
+**Reseñas:** solo de compradores. Aparecen en la página del pedido cuando el pago está confirmado, una por artista del pedido. Se publican cuando el equipo las aprueba en la pestaña *Reseñas*; cada artista ve las suyas en *Mis reseñas*.
+
+| Endpoint | Qué hace |
+|---|---|
+| `GET /api/creators` | Creadores activos (con piezas primero) |
+| `GET /api/creators/:slug` | Perfil, piezas, reseñas publicadas y conteo por estrellas |
+| `POST /api/orders/:token/reviews` | Reseña desde la página del pedido (solo pedidos pagados, artistas del pedido, una vez) |
+| `GET /api/admin/reviews` · `POST /api/admin/reviews/:id/status` | Pestaña *Reseñas*: el equipo publica o no publica; la artista solo lee |
+
 ## Stack
 
 Vite + React 19 + TypeScript · Tailwind CSS 3 (tokens en `src/index.css`) · Framer Motion · Lenis (scroll con inercia) · React Router.
@@ -129,7 +149,7 @@ Vite + React 19 + TypeScript · Tailwind CSS 3 (tokens en `src/index.css`) · Fr
 Este prototipo no tiene backend. Estas acciones llevan a landicreators.me, donde siguen funcionando igual:
 
 - **Agregar al carrito** → página de la pieza en el sitio actual (carrito y checkout con Mercado Pago).
-- **Carrito**, **Mi cuenta**, **Artistas**, tienda de cada artista, Día de la Madre, Privacidad.
+- **Mi cuenta**, Día de la Madre, Privacidad.
 - **Postulación** → `/auth?mode=signup&next=/workspace/postulacion` (el mismo destino que hoy).
 - **Encargar por WhatsApp** → mismo número y mensaje que hoy.
 

@@ -121,7 +121,7 @@ describe('artist permissions', () => {
     const t = await team()
     const mabel = await artist('mabel', t)
     const res = await req('/artists/mabel', { method: 'PATCH', cookie: mabel, body: { bio: 'Hago velas desde 2021.', instagram: '@Mabel.Velas' } })
-    expect(await res.json()).toEqual({ slug: 'mabel', instagram: 'mabel.velas', bio: 'Hago velas desde 2021.' })
+    expect(await res.json()).toEqual({ slug: 'mabel', instagram: 'mabel.velas', bio: 'Hago velas desde 2021.', brand: '', techniques: '' })
 
     await saveCatalog(db, catalog) // re-import with the old bio
     const pub = await json(app.request('/api/products/vela'))

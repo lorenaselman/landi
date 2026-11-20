@@ -8,6 +8,17 @@ import { setStatus, type OrderStatus } from './orders'
 
 export const INSPIRATION_MAX = 1200
 export const BIO_MAX = 2000
+export const BRAND_MAX = 60
+export const TECHNIQUES_MAX = 300
+
+/** What an artist (or the team) can edit on a profile. Overrides win over the imported values. */
+type ProfileColumn = 'instagram' | 'bio_override' | 'brand_override' | 'techniques_override'
+const PROFILE_FIELDS: { key: string; column: ProfileColumn; label: string; max: number }[] = [
+  { key: 'instagram', column: 'instagram', label: 'El usuario de Instagram', max: 30 },
+  { key: 'bio', column: 'bio_override', label: 'La biografía', max: BIO_MAX },
+  { key: 'brand', column: 'brand_override', label: 'El nombre de la marca', max: BRAND_MAX },
+  { key: 'techniques', column: 'techniques_override', label: 'El texto de técnicas', max: TECHNIQUES_MAX },
+]
 const INVITE_DAYS = 7
 
 /** Accepts '@user', 'user', or any instagram.com profile URL; returns the bare username or an error. */
@@ -129,7 +140,8 @@ export function adminRoutes(db: DB, storage?: string) {
                  and not exists (select 1 from admin_users u where u.artist_slug = a.slug) and $1::text is null) artists_without_access,
               (select count(distinct o.id)::int from orders o join order_items oi on oi.order_id = o.id
                  where o.status = case when $1::text is null then 'awaiting_transfer' else 'paid' end
-                   and ($1::text is null or oi.artist_slug = $1)) orders_attention`,
+                   and ($1::text is null or oi.artist_slug = $1)) orders_attention,
+              (select count(*)::int from reviews where status = 'pending' and $1::text is null) reviews_pending`,
       [mine],
     )
     return c.json(rows[0])
@@ -178,12 +190,14 @@ export function adminRoutes(db: DB, storage?: string) {
   app.get('/artists', async (c) => {
     const { rows } = await db.query(
       `select a.slug, a.name, a.instagram, a.image_url image, a.store_url store, a.bio imported_bio, a.bio_override bio,
+              a.brand imported_brand, a.brand_override brand, a.techniques imported_techniques, a.techniques_override techniques,
+              a.category, a.joined_label,
               count(p.id)::int pieces, count(p.id) filter (where p.inspiration = '')::int missing_inspiration,
               (select json_agg(json_build_object('email', u.email, 'name', u.name, 'last_login_at', u.last_login_at))
                  from admin_users u where u.artist_slug = a.slug) accounts,
               (select max(i.expires_at) from artist_invitations i where i.artist_slug = a.slug and i.used_at is null and i.expires_at > now()) invite_expires_at
-       from artists a join products p on p.artist_slug = a.slug
-       where $1::text is null or a.slug = $1
+       from artists a left join products p on p.artist_slug = a.slug
+       where a.active and ($1::text is null or a.slug = $1)
        group by a.slug order by a.name`,
       [scope(c)],
     )
@@ -191,35 +205,43 @@ export function adminRoutes(db: DB, storage?: string) {
   })
 
   app.patch('/artists/:slug', async (c) => {
-    const body = await c.req.json<{ instagram?: unknown; bio?: unknown }>().catch(() => ({}) as { instagram?: unknown; bio?: unknown })
+    const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>)
     const slug = c.req.param('slug')
     const mine = scope(c)
     if (mine && mine !== slug) return c.json({ error: 'Solo podés editar tu propio perfil.' }, 403)
-    if (body.instagram === undefined && body.bio === undefined) return c.json({ error: 'No hay nada para guardar.' }, 400)
+    const fields = PROFILE_FIELDS.filter((f) => body[f.key] !== undefined)
+    if (!fields.length) return c.json({ error: 'No hay nada para guardar.' }, 400)
 
-    const updates: { field: 'instagram' | 'bio_override'; value: string }[] = []
-    if (body.instagram !== undefined) {
-      if (typeof body.instagram !== 'string') return c.json({ error: 'El usuario de Instagram tiene que ser texto.' }, 400)
-      const parsed = normalizeInstagram(body.instagram)
-      if ('error' in parsed) return c.json({ error: parsed.error }, 400)
-      updates.push({ field: 'instagram', value: parsed.value })
-    }
-    if (body.bio !== undefined) {
-      if (typeof body.bio !== 'string') return c.json({ error: 'La biografía tiene que ser texto.' }, 400)
-      const bio = body.bio.trim()
-      if (bio.length > BIO_MAX) return c.json({ error: `La biografía es muy larga: máximo ${BIO_MAX} caracteres.` }, 400)
-      updates.push({ field: 'bio_override', value: bio })
+    const updates: { column: ProfileColumn; label: string; value: string }[] = []
+    for (const f of fields) {
+      const raw = body[f.key]
+      if (typeof raw !== 'string') return c.json({ error: `${f.label} tiene que ser texto.` }, 400)
+      if (f.key === 'instagram') {
+        const parsed = normalizeInstagram(raw)
+        if ('error' in parsed) return c.json({ error: parsed.error }, 400)
+        updates.push({ column: f.column, label: f.key, value: parsed.value })
+        continue
+      }
+      const value = raw.trim()
+      if (value.length > f.max) return c.json({ error: `${f.label} es muy largo: máximo ${f.max} caracteres.` }, 400)
+      updates.push({ column: f.column, label: f.key, value })
     }
 
     const result = await db.transaction(async (tx) => {
-      const old = (await tx.query<{ instagram: string; bio_override: string }>('select instagram, bio_override from artists where slug = $1 for update', [slug])).rows[0]
+      const old = (await tx.query<Record<ProfileColumn, string>>(
+        'select instagram, bio_override, brand_override, techniques_override from artists where slug = $1 for update',
+        [slug],
+      )).rows[0]
       if (!old) return null
       for (const u of updates) {
-        if (old[u.field] === u.value) continue
-        await tx.query(`update artists set ${u.field} = $2, updated_at = now() where slug = $1`, [slug, u.value])
-        await logChange(tx, 'artist', slug, u.field === 'bio_override' ? 'bio' : 'instagram', old[u.field], u.value, c.get('admin').id)
+        if (old[u.column] === u.value) continue
+        await tx.query(`update artists set ${u.column} = $2, updated_at = now() where slug = $1`, [slug, u.value])
+        await logChange(tx, 'artist', slug, u.label, old[u.column], u.value, c.get('admin').id)
       }
-      const now = (await tx.query<{ instagram: string; bio: string }>('select instagram, bio_override bio from artists where slug = $1', [slug])).rows[0]
+      const now = (await tx.query<{ instagram: string; bio: string; brand: string; techniques: string }>(
+        'select instagram, bio_override bio, brand_override brand, techniques_override techniques from artists where slug = $1',
+        [slug],
+      )).rows[0]
       return { slug, ...now }
     })
     return result ? c.json(result) : c.json({ error: 'No encontramos esa artista.' }, 404)
@@ -312,6 +334,32 @@ export function adminRoutes(db: DB, storage?: string) {
         }
       }),
     )
+  })
+
+  /* ── Reviews ─────────────────────────────────────────────────────
+     Team: every review, to approve or reject. Artist: the ones about her (read only). */
+
+  app.get('/reviews', async (c) => {
+    const { rows } = await db.query(
+      `select r.id, r.artist_slug, a.name artist_name, r.rating, r.body, r.author, r.status, r.created_at, o.number order_number,
+              r.decided_at, u.name decided_by
+       from reviews r join artists a on a.slug = r.artist_slug join orders o on o.id = r.order_id
+       left join admin_users u on u.id = r.decided_by
+       where $1::text is null or r.artist_slug = $1
+       order by (r.status = 'pending') desc, r.created_at desc limit 300`,
+      [scope(c)],
+    )
+    return c.json(rows)
+  })
+
+  app.post('/reviews/:id/status', requireTeam, async (c) => {
+    const body = await c.req.json<{ status?: string }>().catch(() => ({}) as { status?: string })
+    if (body.status !== 'approved' && body.status !== 'rejected') return c.json({ error: 'Estado no válido.' }, 400)
+    const { rows } = await db.query<{ id: number; status: string }>(
+      'update reviews set status = $2, decided_at = now(), decided_by = $3 where id = $1 returning id, status',
+      [Number(c.req.param('id')), body.status, c.get('admin').id],
+    )
+    return rows[0] ? c.json(rows[0]) : c.json({ error: 'No encontramos esa reseña.' }, 404)
   })
 
   app.post('/orders/:id/status', requireTeam, async (c) => {
