@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "build:concept": "python3 -I scripts/concept_data.py && tsc -b && vite build --mode concept && python3 -I scripts/concept_page.py",
     "record:video": "node scripts/record-video.mjs",
+    "record:scroll": "node scripts/record-scroll.mjs",
     "dev:web": "vite",
     "dev:api": "tsx watch --env-file-if-exists=.env server/index.ts",
     "start": "tsx --env-file-if-exists=.env server/index.ts",

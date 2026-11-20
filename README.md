@@ -7,9 +7,23 @@
 | **v1 — Frontend** | etiqueta [`v1-frontend`](https://github.com/lorenaselman/landi/releases/tag/v1-frontend) · rama [`frontend-v1`](https://github.com/lorenaselman/landi/tree/frontend-v1) | Rediseño completo sin servidor. Capturas y el problema de las fotos documentado en su README. |
 | **Fase 1 — Cargador de imágenes** | commit `f334240` | PostgreSQL, importador de landiamano.com, `/api/images` con WebP y caché. |
 | **Fase 2 — Catálogo, búsqueda y panel** | commits `be3f2a3` · `a9ab292` | API del catálogo, búsqueda tolerante a errores, panel `/admin` y acceso por artista. |
-| **Carrito y pedidos** | ver abajo | Carrito, finalizar compra (transferencia y Mercado Pago), página del pedido y pestaña Pedidos en el panel. |
+| **Carrito y pedidos** | commit `1e57b43` | Carrito, finalizar compra (transferencia y Mercado Pago), página del pedido y pestaña Pedidos en el panel. |
 
 Prototipo independiente del rediseño de [landicreators.me](https://landicreators.me): tienda tipo Cosmos, detalle de pieza con transición compartida y una página **Quiero vender** con postulación en pasos.
+
+## Video del recorrido
+
+[![Recorrido de 19 s por el sitio: inicio, una pieza, el carrito y Explorar](docs/media/landi-scroll-tour.gif)](docs/media/landi-scroll-tour.mp4)
+
+Recorrido de 19 segundos: inicio → detalle de una pieza → "Agregar al carrito" → **Tu carrito** → **Explorar**. Hacé clic en la animación para ver el [MP4 en 1280 px](docs/media/landi-scroll-tour.mp4).
+
+Para volver a grabarlo en 1080p (queda en `video/`, que no se sube):
+
+```bash
+pnpm dev                                   # sitio + API
+VITE_SHOWCASE=1 pnpm dev:web --port 5174   # en otra terminal
+pnpm record:scroll                         # → video/landi-scroll-tour.mp4
+```
 
 ## Correrlo
 
